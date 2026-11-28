@@ -1,4 +1,4 @@
--- XIT DA FACÇÃO v5.1 | delta | vermelho & preto | TFJ
+-- XIT DA FACÇÃO v5.2 | delta | vermelho & preto | TFJ
 local cloneref = cloneref or function(o) return o end
 local function svc(n) return cloneref(game:GetService(n)) end
 local Players, RunService, UIS, TweenService = svc("Players"), svc("RunService"), svc("UserInputService"), svc("TweenService")
@@ -66,7 +66,7 @@ local S = {
 	uiAnim = true, uiFps = true, uiScaleMul = 1, notif = true,
 	-- v5
 	aimOnlyTarget = false, hbPart = 1, espNameMode = 1,
-	crossOn = false, crossStyle = 1, crossSize = 10, crossGap = 4, crossThick = 2, crossColor = 1, crossDot = true,
+	crossOn = false, crossStyle = 1, crossSize = 10, crossGap = 4, crossThick = 2, crossColor = 1, crossDot = true, crossX = 0, crossY = 0, crossLink = false,
 	radarOn = false, radarSize = 140, radarRange = 250, radarTeam = true, radarPos = 2,
 	itemEsp = false, itemEspDist = 500, itemEspColor = 2,
 	antiVoid = false, voidY = -300, xray = false, xrayAlpha = 0.6, brightness = 2, autoRejoin = false,
@@ -333,7 +333,7 @@ local function runGate()
 	local fill = new("Frame", {Size = UDim2.new(0, 0, 1, 0), BackgroundColor3 = C.red, BorderSizePixel = 0}, track0)
 	corner(fill, 3)
 
-	tl(kw, {Text = "v5.1  •  bonde bate e roda  •  acesso protegido", Size = UDim2.new(1, 0, 0, 14), Position = UDim2.new(0, 0, 1, -24), TextColor3 = C.dim, TextSize = 10})
+	tl(kw, {Text = "v5.2  •  bonde bate e roda  •  acesso protegido", Size = UDim2.new(1, 0, 0, 14), Position = UDim2.new(0, 0, 1, -24), TextColor3 = C.dim, TextSize = 10})
 	local xb = new("TextButton", {
 		Text = "X", Size = UDim2.fromOffset(26, 24), Position = UDim2.new(1, -36, 0, 12), BackgroundColor3 = C.row, TextColor3 = C.dim,
 		Font = Enum.Font.GothamBold, TextSize = 12, AutoButtonColor = false,
@@ -593,6 +593,7 @@ local lockedPart, aimLineD
 local function screenCenter(cam)
 	if UIS.TouchEnabled and not UIS.MouseEnabled then
 		local vp = cam.ViewportSize
+		if S.crossLink then return Vector2.new(vp.X / 2 + S.crossX, vp.Y / 2 + S.crossY) end
 		return Vector2.new(vp.X / 2, vp.Y / 2)
 	end
 	return UIS:GetMouseLocation()
@@ -1124,7 +1125,7 @@ if not logo then
 	corner(logo, 8)
 end
 tl(top, {Text = "XIT DA FACÇÃO", Size = UDim2.fromOffset(200, 20), Position = UDim2.fromOffset(58, 8), TextColor3 = WHITE, Font = Enum.Font.GothamBlack, TextSize = 16, TextXAlignment = Enum.TextXAlignment.Left})
-tl(top, {Text = "TFJ  •  ULTIMATE  •  v5.1", Size = UDim2.fromOffset(200, 14), Position = UDim2.fromOffset(58, 29), TextColor3 = C.red, Font = Enum.Font.GothamBold, TextSize = 9, TextXAlignment = Enum.TextXAlignment.Left})
+tl(top, {Text = "TFJ  •  ULTIMATE  •  v5.2", Size = UDim2.fromOffset(200, 14), Position = UDim2.fromOffset(58, 29), TextColor3 = C.red, Font = Enum.Font.GothamBold, TextSize = 9, TextXAlignment = Enum.TextXAlignment.Left})
 
 local searchFrame = new("Frame", {Size = UDim2.fromOffset(170, 28), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -154, 0, 26), BackgroundColor3 = C.row, BorderSizePixel = 0}, top)
 corner(searchFrame, 8)
@@ -2254,6 +2255,7 @@ do
 		while gui.Parent do
 			if S.crossOn then
 				P(cf, "Visible", true)
+				P(cf, "Position", UDim2.new(0.5, S.crossX, 0.5, S.crossY))
 				local s, g, t, c = S.crossSize, S.crossGap, S.crossThick, col(S.crossColor)
 				local bars = S.crossStyle ~= 3
 				P(up, "Visible", bars and S.crossStyle ~= 2); P(dn, "Visible", bars); P(lf, "Visible", bars); P(rt, "Visible", bars)
@@ -2743,6 +2745,14 @@ local function buildCombate()
 	slider(cM, "Espessura", "crossThick", 1, 6, 1, "px")
 	toggle(cM, "Ponto central", "crossDot")
 	colorPick(cM, "Cor da mira", "crossColor")
+	slider(cM, "Posição horizontal (esq. ← → dir.)", "crossX", -400, 400, 1, "px")
+	slider(cM, "Posição vertical (cima ← → baixo)", "crossY", -300, 300, 1, "px")
+	button(cM, "CENTRALIZAR MIRA", function()
+		S.crossX, S.crossY = 0, 0
+		if refresh.crossX then refresh.crossX() end
+		if refresh.crossY then refresh.crossY() end
+	end, true)
+	toggle(cM, "Aimbot e FOV seguem a mira (celular)", "crossLink")
 end
 
 local function buildEsp()
