@@ -1,4 +1,4 @@
--- XIT DA FACÇÃO v5.0 | delta | vermelho & preto | TFJ
+-- XIT DA FACÇÃO v5.1 | delta | vermelho & preto | TFJ
 local cloneref = cloneref or function(o) return o end
 local function svc(n) return cloneref(game:GetService(n)) end
 local Players, RunService, UIS, TweenService = svc("Players"), svc("RunService"), svc("UserInputService"), svc("TweenService")
@@ -333,7 +333,7 @@ local function runGate()
 	local fill = new("Frame", {Size = UDim2.new(0, 0, 1, 0), BackgroundColor3 = C.red, BorderSizePixel = 0}, track0)
 	corner(fill, 3)
 
-	tl(kw, {Text = "v5.0  •  bonde bate e roda  •  acesso protegido", Size = UDim2.new(1, 0, 0, 14), Position = UDim2.new(0, 0, 1, -24), TextColor3 = C.dim, TextSize = 10})
+	tl(kw, {Text = "v5.1  •  bonde bate e roda  •  acesso protegido", Size = UDim2.new(1, 0, 0, 14), Position = UDim2.new(0, 0, 1, -24), TextColor3 = C.dim, TextSize = 10})
 	local xb = new("TextButton", {
 		Text = "X", Size = UDim2.fromOffset(26, 24), Position = UDim2.new(1, -36, 0, 12), BackgroundColor3 = C.row, TextColor3 = C.dim,
 		Font = Enum.Font.GothamBold, TextSize = 12, AutoButtonColor = false,
@@ -409,20 +409,47 @@ end
 local plist, info = {}, {}
 local espObjs, highlights = {}, {}
 
+plist.b = {}
 local function build(p)
 	local c = p.Character
 	if not c then info[p] = nil return end
+	if plist.b[p] == c then return end
+	plist.b[p] = c
 	task.spawn(function()
-		local hum = c:WaitForChild("Humanoid", 6)
-		local root = c:WaitForChild("HumanoidRootPart", 6)
-		local head = c:WaitForChild("Head", 6)
+		local hum = c:WaitForChild("Humanoid", 8)
+		local root = c:WaitForChild("HumanoidRootPart", 8)
+		c:WaitForChild("Head", 3)
+		if plist.b[p] == c then plist.b[p] = nil end
 		if not hum or not root or p.Character ~= c then return end
 		info[p] = {
-			c = c, hum = hum, root = root, head = head,
+			c = c, hum = hum, root = root, head = c:FindFirstChild("Head"),
 			torso = c:FindFirstChild("UpperTorso") or c:FindFirstChild("Torso"),
 		}
 	end)
 end
+-- mantém o cache sempre alinhado com o personagem atual (respawn, troca de cabeça, carregamento lento)
+local function reconcile()
+	for _, p in ipairs(plist) do
+		local c = p.Character
+		local i = info[p]
+		if c then
+			if not i or i.c ~= c then
+				build(p)
+			else
+				if not i.head or i.head.Parent ~= c then i.head = c:FindFirstChild("Head") end
+				if i.root.Parent ~= c then i.root = c:FindFirstChild("HumanoidRootPart") or i.root end
+				if not i.torso or i.torso.Parent ~= c then
+					i.torso = c:FindFirstChild("UpperTorso") or c:FindFirstChild("Torso")
+					i.skel = nil
+				end
+				if i.hum.Parent ~= c then i.hum = c:FindFirstChildOfClass("Humanoid") or i.hum end
+			end
+		elseif i then
+			info[p] = nil
+		end
+	end
+end
+
 local function live(p)
 	local i = info[p]
 	if i and i.c.Parent and i.hum.Health > 0 then return i end
@@ -444,7 +471,8 @@ local function addP(p)
 		local ok, r = pcall(LP.IsFriendsWith, LP, p.UserId)
 		if ok and r then friends[p] = true end
 	end)
-	track(p.CharacterAdded:Connect(function() info[p] = nil; build(p) end))
+	track(p.CharacterAdded:Connect(function() info[p] = nil; plist.b[p] = nil; build(p) end))
+	track(p.CharacterAppearanceLoaded:Connect(function() info[p] = nil; plist.b[p] = nil; build(p) end))
 	track(p.CharacterRemoving:Connect(function() info[p] = nil end))
 	build(p)
 end
@@ -452,6 +480,7 @@ local function remP(p)
 	local idx = table.find(plist, p)
 	if idx then table.remove(plist, idx) end
 	info[p] = nil
+	plist.b[p] = nil
 	friends[p] = nil
 	dropESP(p)
 end
@@ -1065,14 +1094,6 @@ track(LP.Idled:Connect(function()
 	end
 end))
 
-local function tpNext()
-	local list = {}
-	for _, p in ipairs(plist) do list[#list + 1] = p.Name end
-	table.sort(list)
-	if #list == 0 then S.tpName = "—" return end
-	local idx = table.find(list, S.tpName) or 0
-	S.tpName = list[idx % #list + 1]
-end
 
 ---------------------------------------------------------------- UI v5
 local uiScale = math.clamp(math.min(getCam().ViewportSize.X / 700, getCam().ViewportSize.Y / 440), 0.5, 1.15)
@@ -1103,7 +1124,7 @@ if not logo then
 	corner(logo, 8)
 end
 tl(top, {Text = "XIT DA FACÇÃO", Size = UDim2.fromOffset(200, 20), Position = UDim2.fromOffset(58, 8), TextColor3 = WHITE, Font = Enum.Font.GothamBlack, TextSize = 16, TextXAlignment = Enum.TextXAlignment.Left})
-tl(top, {Text = "TFJ  •  ULTIMATE  •  v5.0", Size = UDim2.fromOffset(200, 14), Position = UDim2.fromOffset(58, 29), TextColor3 = C.red, Font = Enum.Font.GothamBold, TextSize = 9, TextXAlignment = Enum.TextXAlignment.Left})
+tl(top, {Text = "TFJ  •  ULTIMATE  •  v5.1", Size = UDim2.fromOffset(200, 14), Position = UDim2.fromOffset(58, 29), TextColor3 = C.red, Font = Enum.Font.GothamBold, TextSize = 9, TextXAlignment = Enum.TextXAlignment.Left})
 
 local searchFrame = new("Frame", {Size = UDim2.fromOffset(170, 28), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -154, 0, 26), BackgroundColor3 = C.row, BorderSizePixel = 0}, top)
 corner(searchFrame, 8)
@@ -3035,6 +3056,7 @@ track(RunService.Heartbeat:Connect(function(dt)
 	hitAcc = hitAcc + dt
 	if hitAcc >= 0.1 then
 		hitAcc = 0
+		pcall(reconcile)
 		pcall(hitStep)
 		if S.reachOn or reachH then pcall(reachStep) end
 	end
