@@ -1,4 +1,4 @@
--- XIT DA FACÇÃO v5.2 | delta | vermelho & preto | TFJ
+-- XIT DA FACÇÃO v5.3 | delta | vermelho & preto | TFJ
 local cloneref = cloneref or function(o) return o end
 local function svc(n) return cloneref(game:GetService(n)) end
 local Players, RunService, UIS, TweenService = svc("Players"), svc("RunService"), svc("UserInputService"), svc("TweenService")
@@ -58,7 +58,7 @@ local S = {
 	-- troll v4
 	invisOn = false, invisAlpha = 1, invisName = true, nofall = false, bhop = false, zoomInf = false,
 	clickTp = false, orbitOn = false, orbitSpeed = 2, orbitDist = 8, followOn = false, followDist = 5,
-	freecam = false, fcSpeed = 60, thirdP = false, godOn = false,
+	freecam = false, fcSpeed = 60, thirdP = false, godOn = false, invisGhost = false,
 	-- otimizacao
 	opLow = false, opQuality = 1, opNoShadow = false, opNoFx = false, opNoPart = false, opNoLight = false,
 	opNoTex = false, opPlastic = false, opNoSound = false, opWater = false, opNoGrass = false,
@@ -333,7 +333,7 @@ local function runGate()
 	local fill = new("Frame", {Size = UDim2.new(0, 0, 1, 0), BackgroundColor3 = C.red, BorderSizePixel = 0}, track0)
 	corner(fill, 3)
 
-	tl(kw, {Text = "v5.2  •  bonde bate e roda  •  acesso protegido", Size = UDim2.new(1, 0, 0, 14), Position = UDim2.new(0, 0, 1, -24), TextColor3 = C.dim, TextSize = 10})
+	tl(kw, {Text = "v5.3  •  bonde do bate e roda  •  acesso protegido", Size = UDim2.new(1, 0, 0, 14), Position = UDim2.new(0, 0, 1, -24), TextColor3 = C.dim, TextSize = 10})
 	local xb = new("TextButton", {
 		Text = "X", Size = UDim2.fromOffset(26, 24), Position = UDim2.new(1, -36, 0, 12), BackgroundColor3 = C.row, TextColor3 = C.dim,
 		Font = Enum.Font.GothamBold, TextSize = 12, AutoButtonColor = false,
@@ -608,7 +608,7 @@ local function aimStep(cam, now)
 	local showFov = S.aimOn and S.aimShowFov
 	P(fovC, "Visible", showFov)
 	if aimLineD and (HIDE.on or not (S.aimOn and S.aimLine)) then P(aimLineD, "Visible", false) end
-	if not S.aimOn then lockedPart = nil return end
+	if not S.aimOn or TR.specOn then lockedPart = nil return end
 	local center = screenCenter(cam)
 	if showFov then
 		P(fovC, "Size", UDim2.fromOffset(S.aimFov * 2, S.aimFov * 2))
@@ -1125,7 +1125,7 @@ if not logo then
 	corner(logo, 8)
 end
 tl(top, {Text = "XIT DA FACÇÃO", Size = UDim2.fromOffset(200, 20), Position = UDim2.fromOffset(58, 8), TextColor3 = WHITE, Font = Enum.Font.GothamBlack, TextSize = 16, TextXAlignment = Enum.TextXAlignment.Left})
-tl(top, {Text = "TFJ  •  ULTIMATE  •  v5.2", Size = UDim2.fromOffset(200, 14), Position = UDim2.fromOffset(58, 29), TextColor3 = C.red, Font = Enum.Font.GothamBold, TextSize = 9, TextXAlignment = Enum.TextXAlignment.Left})
+tl(top, {Text = "TFJ  •  ULTIMATE  •  v5.3", Size = UDim2.fromOffset(200, 14), Position = UDim2.fromOffset(58, 29), TextColor3 = C.red, Font = Enum.Font.GothamBold, TextSize = 9, TextXAlignment = Enum.TextXAlignment.Left})
 
 local searchFrame = new("Frame", {Size = UDim2.fromOffset(170, 28), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -154, 0, 26), BackgroundColor3 = C.row, BorderSizePixel = 0}, top)
 corner(searchFrame, 8)
@@ -1238,7 +1238,7 @@ new("UIPadding", {PaddingTop = UDim.new(0, 4), PaddingLeft = UDim.new(0, 8), Pad
 
 new("Frame", {Size = UDim2.new(1, -16, 0, 1), Position = UDim2.new(0, 8, 1, -48), BackgroundColor3 = C.line, BorderSizePixel = 0}, sidebar)
 local fpsLbl = tl(sidebar, {Text = "FPS 60", Size = UDim2.new(1, -16, 0, 16), Position = UDim2.new(0, 8, 1, -44), TextColor3 = C.red, Font = Enum.Font.GothamBold, TextSize = 11, TextXAlignment = Enum.TextXAlignment.Left})
-tl(sidebar, {Text = "bonde bate e roda", Size = UDim2.new(1, -16, 0, 16), Position = UDim2.new(0, 8, 1, -26), TextColor3 = C.dim, TextSize = 10, TextXAlignment = Enum.TextXAlignment.Left})
+tl(sidebar, {Text = "bonde do bate e roda", Size = UDim2.new(1, -16, 0, 16), Position = UDim2.new(0, 8, 1, -26), TextColor3 = C.dim, TextSize = 10, TextXAlignment = Enum.TextXAlignment.Left})
 
 local pageHolder = new("Frame", {Position = UDim2.fromOffset(176, 62), Size = UDim2.new(1, -186, 1, -72), BackgroundTransparency = 1, ClipsDescendants = true}, win)
 
@@ -1515,7 +1515,14 @@ local function picker(parent, name, key, getList, cb)
 	local f = row(parent, 36, nil, name)
 	label(f, name, -176)
 	local prev, mid, nxt = arrows(f)
-	mid.Text = S[key]
+	local prevR = refresh[key]
+	local function show() mid.Text = S[key] end
+	refresh[key] = function() if prevR then prevR() end; show() end
+	if S[key] == "—" then
+		local l0 = getList()
+		if #l0 > 0 then S[key] = l0[1] end
+	end
+	show()
 	local function step(d)
 		local list = getList()
 		if #list == 0 then
@@ -1524,10 +1531,9 @@ local function picker(parent, name, key, getList, cb)
 			local idx = table.find(list, S[key]) or (d > 0 and 0 or 1)
 			S[key] = list[((idx - 1 + d) % #list) + 1]
 		end
-		mid.Text = S[key]
+		refresh[key]()
 		if cb then cb(S[key]) end
 	end
-	refresh[key] = function() mid.Text = S[key] end
 	prev.Activated:Connect(function() step(-1) end)
 	nxt.Activated:Connect(function() step(1) end)
 	mid.Activated:Connect(function() step(1) end)
@@ -1753,7 +1759,7 @@ do
 		local ray = cam:ViewportPointToRay(x, y)
 		rpTp.FilterDescendantsInstances = {LP.Character}
 		local res = Workspace:Raycast(ray.Origin, ray.Direction * 2000, rpTp)
-		if res then root.CFrame = CFrame.new(res.Position + Vector3.new(0, 3.5, 0)) end
+		if res then M.tpCF(CFrame.new(res.Position + Vector3.new(0, 3.5, 0))) end
 	end
 	function M.tpLook()
 		local cam = getCam()
@@ -1928,7 +1934,7 @@ do
 		if not t or not root then return end
 		for _, v in ipairs(Workspace:GetDescendants()) do
 			if v:IsA("SpawnLocation") and v.TeamColor == t.TeamColor then
-				root.CFrame = v.CFrame * CFrame.new(0, 4, 0)
+				M.tpCF(v.CFrame * CFrame.new(0, 4, 0))
 				return
 			end
 		end
@@ -1967,14 +1973,6 @@ do
 	onCleanup(lightRestore)
 end
 
----------------------------------------------------------------- JOGADORES (espectar)
-function M.spectate(on)
-	local cam = getCam()
-	local c = on and (Players:FindFirstChild(S.plPick) or {}).Character or LP.Character
-	local h = c and c:FindFirstChildOfClass("Humanoid")
-	if h and cam then cam.CameraSubject = h end
-end
-onCleanup(function() M.spectate(false) end)
 
 ---------------------------------------------------------------- GOD MODE
 do
@@ -2407,11 +2405,6 @@ do
 		end
 	end
 
-	function M.emote(name)
-		local _, hum = myRoot()
-		if hum then pcall(function() hum:PlayEmote(name) end) end
-	end
-
 	local wps, order = {}, {}
 	function M.wpNames() return order end
 	function M.wpSave()
@@ -2427,9 +2420,8 @@ do
 		notify("Posição salva: " .. name)
 	end
 	function M.wpGo()
-		local root = myRoot()
 		local cf = wps[S.wpPick]
-		if root and cf then root.CFrame = cf end
+		if cf then M.tpCF(cf) end
 	end
 	function M.wpDel()
 		local name = S.wpPick
@@ -2511,11 +2503,231 @@ task.spawn(function()
 	end
 end)
 
+---------------------------------------------------------------- TELEPORTE, ESPECTAR, EMOTES, POSES E FANTASMA
+do
+	-- teleporte: reaplica por alguns frames pra vencer correções do jogo
+	function M.tpCF(cf)
+		local root = myRoot()
+		if not root then notify("Personagem não carregado", false) return false end
+		task.spawn(function()
+			for _ = 1, 8 do
+				if not root.Parent then break end
+				root.CFrame = cf
+				root.AssemblyLinearVelocity = Vector3.zero
+				root.AssemblyAngularVelocity = Vector3.zero
+				task.wait()
+			end
+		end)
+		return true
+	end
+	function M.tpPlayer(name)
+		local p = Players:FindFirstChild(name or "")
+		if not p or p == LP then notify("Selecione um jogador", false) return end
+		local tr = p.Character and p.Character:FindFirstChild("HumanoidRootPart")
+		if not tr then notify(p.Name .. " está sem personagem", false) return end
+		if M.tpCF(tr.CFrame * CFrame.new(0, 0, 3)) then notify("Teleportado até " .. p.Name) end
+	end
+
+	-- espectar: mantém a câmera no alvo mesmo quando ele morre e renasce
+	local spec = {name = nil}
+	local function camSelf()
+		local cam = getCam()
+		local root, hum = myRoot()
+		if cam then cam.CameraSubject = (S.invisGhost and root) or hum or cam.CameraSubject end
+	end
+	function M.spectate(on)
+		if on then
+			local p = Players:FindFirstChild(S.plPick or "")
+			if not p or p == LP then notify("Selecione um jogador", false) return end
+			spec.name = p.Name
+			TR.specOn = true
+			notify("Espectando " .. p.Name)
+		else
+			spec.name = nil
+			TR.specOn = false
+			camSelf()
+		end
+	end
+	function M.specStep()
+		if not TR.specOn then return end
+		local p = Players:FindFirstChild(spec.name or "")
+		if not p then M.spectate(false) return end
+		local h = p.Character and p.Character:FindFirstChildOfClass("Humanoid")
+		local cam = getCam()
+		if h and cam and cam.CameraSubject ~= h then cam.CameraSubject = h end
+	end
+	onCleanup(function() M.spectate(false) end)
+
+	-- emotes do Roblox (tenta o emote e, se o jogo não tiver, manda /e no chat)
+	function M.emote(name)
+		local ok = false
+		pcall(function()
+			local _, hum = myRoot()
+			if hum and hum.RigType == Enum.HumanoidRigType.R15 then ok = hum:PlayEmote(name) == true end
+		end)
+		if ok then return end
+		pcall(function()
+			local TCS = game:GetService("TextChatService")
+			if TCS.ChatVersion == Enum.ChatVersion.TextChatService then
+				local chs = TCS:FindFirstChild("TextChannels")
+				local gen = chs and (chs:FindFirstChild("RBXGeneral") or chs:FindFirstChildOfClass("TextChannel"))
+				if gen then gen:SendAsync("/e " .. name); ok = true end
+			else
+				local ev = game:GetService("ReplicatedStorage"):FindFirstChild("DefaultChatSystemChatEvents")
+				local say = ev and ev:FindFirstChild("SayMessageRequest")
+				if say then say:FireServer("/e " .. name, "All"); ok = true end
+			end
+		end)
+		if not ok then notify("Esse jogo bloqueia emotes. Use as POSES.", false) end
+	end
+
+	-- poses feitas nas juntas dos braços (R15)
+	local pose = {name = nil, t0 = 0, arms = nil, orig = {}}
+	local function V(x, y, z) return Vector3.new(x, y, z) end
+	local function aimRot(d)
+		d = d.Unit
+		local from = V(0, -1, 0)
+		local axis = from:Cross(d)
+		if axis.Magnitude < 1e-4 then return from:Dot(d) > 0 and CFrame.new() or CFrame.Angles(math.pi, 0, 0) end
+		return CFrame.fromAxisAngle(axis.Unit, math.acos(math.clamp(from:Dot(d), -1, 1)))
+	end
+	local POSES = {
+		cruzado = function() return V(-0.35, -0.55, -0.75), V(-0.95, 0.08, -0.3), V(0.35, -0.55, -0.75), V(0.95, -0.02, -0.2) end,
+		abertos = function() return V(1, 0, 0), V(1, 0, 0), V(-1, 0, 0), V(-1, 0, 0) end,
+		apontar = function() return V(0.15, -0.05, -1), V(0.15, -0.02, -1), V(-0.1, -1, 0), V(-0.05, -1, -0.05) end,
+		acenar = function(t) return V(0.75, 0.65, 0), V(0.35 + 0.55 * math.sin(t * 9), 0.95, 0), V(-0.1, -1, 0), V(0, -1, -0.05) end,
+		comemorar = function(t)
+			local s = math.sin(t * 12) * 0.25
+			return V(0.45, 0.9, 0.1), V(0.2 + s, 1, 0), V(-0.45, 0.9, 0.1), V(-0.2 - s, 1, 0)
+		end,
+		dancar = function(t)
+			local a, b = math.sin(t * 6), math.cos(t * 6)
+			return V(0.8 * a + 0.3, 0.4 * b, -0.3), V(0.2, 0.9 * b, -0.4), V(0.8 * a - 0.3, -0.4 * b, -0.3), V(-0.2, -0.9 * b, -0.4)
+		end,
+	}
+	local function grab(ch)
+		local function m(part, motor)
+			local p = ch:FindFirstChild(part)
+			return p and p:FindFirstChild(motor)
+		end
+		local a = {rs = m("RightUpperArm", "RightShoulder"), re = m("RightLowerArm", "RightElbow"), ls = m("LeftUpperArm", "LeftShoulder"), le = m("LeftLowerArm", "LeftElbow"), ch = ch}
+		if a.rs and a.re and a.ls and a.le then
+			for _, k in ipairs({"rs", "re", "ls", "le"}) do pose.orig[a[k]] = a[k].C0 end
+			return a
+		end
+	end
+	local function restoreArms()
+		for mo, c0 in pairs(pose.orig) do
+			if mo.Parent then pcall(function() mo.C0 = c0 end) end
+			pose.orig[mo] = nil
+		end
+	end
+	function M.pose(name)
+		restoreArms()
+		pose.arms = nil
+		pose.name = name
+		pose.t0 = os.clock()
+		if name then
+			local _, hum = myRoot()
+			if not hum then pose.name = nil return end
+			if hum.RigType ~= Enum.HumanoidRigType.R15 then
+				notify("Poses só funcionam em R15", false)
+				pose.name = nil
+			end
+		end
+	end
+	function M.poseActive() return pose.name ~= nil end
+	local function setArm(sh, el, du, df)
+		local rot = aimRot(du)
+		sh.C0 = CFrame.new(pose.orig[sh].Position) * rot
+		el.C0 = CFrame.new(pose.orig[el].Position) * aimRot(rot:VectorToObjectSpace(df))
+		sh.Transform = CFrame.new()
+		el.Transform = CFrame.new()
+	end
+	function M.poseStep()
+		if not pose.name then return end
+		local ch = LP.Character
+		if not ch then return end
+		if not pose.arms or pose.arms.ch ~= ch then
+			restoreArms()
+			pose.arms = grab(ch)
+			if not pose.arms then return end
+		end
+		local hum = ch:FindFirstChildOfClass("Humanoid")
+		local an = hum and hum:FindFirstChildOfClass("Animator")
+		if an then
+			for _, tr in ipairs(an:GetPlayingAnimationTracks()) do tr:Stop(0) end
+		end
+		local a = pose.arms
+		local ru, rf, lu, lf = POSES[pose.name](os.clock() - pose.t0)
+		setArm(a.rs, a.re, ru, rf)
+		setArm(a.ls, a.le, lu, lf)
+	end
+	onCleanup(function() M.pose(nil) end)
+
+	-- fantasma: o corpo vai pro fundo do mapa e só a raiz fica com você
+	local G = {on = false}
+	local function voidY()
+		local h = Workspace.FallenPartsDestroyHeight
+		if h < -5000 then h = -5000 end
+		return h + 60
+	end
+	local function ghostOff()
+		local root, hum = myRoot()
+		if G.lt and G.lt.Parent and root and G.off then
+			G.lt.CFrame = root.CFrame * G.off
+			G.lt.AssemblyLinearVelocity = Vector3.zero
+		end
+		if G.rj and G.rj.Parent then pcall(function() G.rj.Enabled = true end) end
+		G.on, G.rj, G.lt, G.ch = false, nil, nil, nil
+		local cam = getCam()
+		if cam and hum and not TR.specOn then cam.CameraSubject = hum end
+	end
+	function M.ghostOn() return G.on end
+	function M.ghostStep()
+		if not S.invisGhost then
+			if G.on then ghostOff() end
+			return
+		end
+		local ch = LP.Character
+		local root, hum = myRoot()
+		if not ch or not root or not hum then return end
+		if G.on and G.ch ~= ch then G.on, G.rj, G.lt, G.ch = false, nil, nil, nil end
+		if not G.on then
+			if hum.RigType ~= Enum.HumanoidRigType.R15 then
+				notify("Fantasma só funciona em R15", false)
+				S.invisGhost = false
+				if refresh.invisGhost then refresh.invisGhost() end
+				return
+			end
+			local lt = ch:FindFirstChild("LowerTorso")
+			local rj = lt and lt:FindFirstChild("Root")
+			if not rj then return end
+			G.ch, G.lt, G.rj = ch, lt, rj
+			G.off = rj.C0 * rj.C1:Inverse()
+			pcall(function() rj.Enabled = false end)
+			G.on = true
+			notify("Fantasma ativo")
+		end
+		if not G.lt.Parent then return end
+		G.lt.CFrame = CFrame.new(root.Position.X, voidY(), root.Position.Z)
+		G.lt.AssemblyLinearVelocity = Vector3.zero
+		G.lt.AssemblyAngularVelocity = Vector3.zero
+		local cam = getCam()
+		if cam and not TR.specOn and not S.freecam and cam.CameraSubject ~= root then cam.CameraSubject = root end
+	end
+	track(RunService.Stepped:Connect(function()
+		if pose.name then pcall(M.poseStep) end
+		if S.invisGhost or G.on then pcall(M.ghostStep) end
+	end))
+	onCleanup(function() S.invisGhost = false; if G.on then ghostOff() end end)
+end
+
 ---------------------------------------------------------------- ANTI-TELAGEM (pânico)
 do
 	local ACTIONS = {
 		"aimOn", "hbOn", "hsOn", "espOn", "flyOn", "speedOn", "jumpOn", "infJump", "noclip", "spinOn", "gravOn", "fovOn", "dmgOn",
-		"trigOn", "clickOn", "reachOn", "invisOn", "nofall", "bhop", "zoomInf", "clickTp", "orbitOn", "followOn", "freecam", "godOn",
+		"trigOn", "clickOn", "reachOn", "invisOn", "invisGhost", "nofall", "bhop", "zoomInf", "clickTp", "orbitOn", "followOn", "freecam", "godOn",
 		"crossOn", "radarOn", "itemEsp", "fullbright", "noFog", "clockOn", "xray", "antiVoid", "opLow", "opNoShadow", "opNoFx",
 		"opNoPart", "opNoLight", "opNoTex", "opPlastic", "opNoSound", "opWater", "opNoGrass", "opHideAcc", "opFpsCap", "opNo3D",
 	}
@@ -2529,7 +2741,7 @@ do
 			for _, k in ipairs(ACTIONS) do
 				if S[k] then HIDE.snap[#HIDE.snap + 1] = k; S[k] = false end
 			end
-			M.fcSet(false); M.zoom(false)
+			M.fcSet(false); M.zoom(false); M.pose(nil); M.spectate(false)
 			flyBtns.Visible = false
 			HIDE.clean = true
 		else
@@ -2835,12 +3047,7 @@ local function buildMovimento()
 
 	local t6 = card("TELEPORTE")
 	picker(t6, "Jogador alvo", "tpName", playerNames)
-	button(t6, "TELEPORTAR ATÉ O JOGADOR", function()
-		local target = Players:FindFirstChild(S.tpName)
-		local tr = target and target.Character and target.Character:FindFirstChild("HumanoidRootPart")
-		local mr = myRoot()
-		if tr and mr then mr.CFrame = tr.CFrame * CFrame.new(0, 0, 3) end
-	end)
+	button(t6, "TELEPORTAR ATÉ O JOGADOR", function() M.tpPlayer(S.tpName) end)
 	button(t6, "TELEPORTAR PRA ONDE EU OLHO", function() M.tpLook() end, true)
 	toggle(t6, "Ctrl + clique teleporta (PC)", "clickTp")
 
@@ -2867,7 +3074,9 @@ local function buildTroll()
 	toggle(tI, "Invisível", "invisOn")
 	slider(tI, "Nível de invisibilidade", "invisAlpha", 0.1, 1, 0.05)
 	toggle(tI, "Esconder meu nome", "invisName")
-	status(tI, "Efeito local: some o seu personagem na sua tela. Os outros só deixam de ver se o jogo replicar isso.", 60)
+	status(tI, "Efeito local: some o seu personagem só na sua tela.", 36)
+	toggle(tI, "Invisível pros outros (fantasma, R15)", "invisGhost")
+	status(tI, "Experimental: manda o corpo pro fundo do mapa e deixa só a raiz com você. A câmera segue a raiz e você anda mais baixo. Desligue pra o corpo voltar. Pode não funcionar em jogos com anticheat.", 84)
 
 	local t4 = card("GIRAR")
 	toggle(t4, "Girar", "spinOn")
@@ -2881,23 +3090,28 @@ local function buildTroll()
 	toggle(t6, "Grudar nas costas", "followOn", function(v) if v then S.orbitOn = false; if refresh.orbitOn then refresh.orbitOn() end end end)
 	slider(t6, "Distância ao seguir", "followDist", 2, 30, 1, " st")
 
-	local t7 = card("EMOTES E AÇÕES")
+	local t7 = card("EMOTES DO ROBLOX")
 	for _, e in ipairs({{"DANÇAR 1", "dance"}, {"DANÇAR 2", "dance2"}, {"DANÇAR 3", "dance3"}, {"RIR", "laugh"}, {"ACENAR", "wave"}, {"APONTAR", "point"}, {"COMEMORAR", "cheer"}}) do
 		button(t7, e[1], function() M.emote(e[2]) end, true)
 	end
-	button(t7, "SENTAR", function() M.sit() end, true)
+	status(t7, "Usa o emote do próprio jogo. Se o jogo bloquear emotes, use as poses abaixo.", 36)
+
+	local t8 = card("POSES (R15, OS OUTROS VEEM)")
+	button(t8, "BRAÇOS CRUZADOS", function() M.pose("cruzado") end)
+	button(t8, "BRAÇOS ABERTOS", function() M.pose("abertos") end, true)
+	button(t8, "ACENAR", function() M.pose("acenar") end, true)
+	button(t8, "COMEMORAR", function() M.pose("comemorar") end, true)
+	button(t8, "APONTAR", function() M.pose("apontar") end, true)
+	button(t8, "DANÇAR", function() M.pose("dancar") end, true)
+	button(t8, "PARAR POSE", function() M.pose(nil) end)
+	button(t8, "SENTAR", function() M.sit() end, true)
 end
 
 local infoLbl
 local function buildJogadores()
 	local j1 = card("ALVO")
 	picker(j1, "Jogador", "plPick", playerNames, function() if infoLbl then infoLbl.Text = M.playerInfo() end end)
-	button(j1, "TELEPORTAR ATÉ ELE", function()
-		local p = Players:FindFirstChild(S.plPick)
-		local tr = p and p.Character and p.Character:FindFirstChild("HumanoidRootPart")
-		local root = myRoot()
-		if tr and root then root.CFrame = tr.CFrame * CFrame.new(0, 0, 3) end
-	end)
+	button(j1, "TELEPORTAR ATÉ ELE", function() M.tpPlayer(S.plPick) end)
 	button(j1, "ESPECTAR", function() M.spectate(true) end, true)
 	button(j1, "PARAR DE ESPECTAR", function() M.spectate(false) end, true)
 
@@ -3084,6 +3298,8 @@ RunService:BindToRenderStep("XitAim", Enum.RenderPriority.Camera.Value + 1, func
 	if S.trigOn then pcall(trigStep, cam, now) end
 	if S.clickOn then pcall(clickStep, now) end
 	if S.freecam then pcall(M.fcStep, cam, dt) end
+	if TR.specOn then pcall(M.specStep) end
+	if M.poseActive() then pcall(M.poseStep) end
 	if S.fovOn then
 		P(cam, "FieldOfView", S.camFov); fovApplied = true
 	elseif fovApplied then
