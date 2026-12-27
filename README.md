@@ -1,4 +1,4 @@
--- XIT DA FACÇÃO v5.3 | delta | vermelho & preto | TFJ
+-- XIT DA FACÇÃO v6.0 MEGA UPDATE | delta | vermelho & preto | TFJ
 local cloneref = cloneref or function(o) return o end
 local function svc(n) return cloneref(game:GetService(n)) end
 local Players, RunService, UIS, TweenService = svc("Players"), svc("RunService"), svc("UserInputService"), svc("TweenService")
@@ -35,51 +35,67 @@ local function col(i) return COLORS[i][2] end
 local WHITE, BLACK = Color3.new(1, 1, 1), Color3.new(0, 0, 0)
 local RED = Color3.fromRGB(255, 35, 55)
 
+local PRIORITY_NAMES = {"Todos os inimigos", "Mais próximo de mim", "Jogador selecionado"}
+
 local S = {
+	-- aimbot
 	aimOn = false, aimMode = 1, aimPart = 1, aimSmooth = 40, aimFov = 150, aimShowFov = true, aimFovColor = 1,
 	aimDist = 1000, aimTeam = true, aimWall = true, aimPredOn = false, aimPred = 0.12,
-	hbOn = false, hbW = 8, hbH = 8, hbTrans = 0.7, hbColor = 1, hbTeam = true,
-	hsOn = false, hsSize = 6, hsHeight = 1, hsMode = 1, hsTrans = 0.5, hsColor = 1, hsPaint = false, hsTeam = true, hsDist = 500,
+	aimTarget = 1, aimSticky = false, aimYOff = 0, aimLine = false, ignFriends = false, aimOnlyTarget = false,
+	-- triggerbot / autoclique / reach
+	trigOn = false, trigDelay = 0.12, clickOn = false, clickRate = 0.1, reachOn = false, reachSize = 12,
+	-- hitbox (com prioridade)
+	hbOn = false, hbW = 8, hbH = 8, hbTrans = 0.7, hbColor = 1, hbTeam = true, hbPart = 1, hbPriority = 1,
+	-- head size (com prioridade)
+	hsOn = false, hsSize = 6, hsHeight = 1, hsMode = 1, hsTrans = 0.5, hsColor = 1, hsPaint = false, hsTeam = true, hsDist = 500, hsPriority = 1,
+	-- dano
+	dmgOn = false, dmgMode = 2, dmgWant = 40, dmgBase = 10, dmgReach = 15, dmgTeam = true,
+	-- mira customizada
+	crossOn = false, crossStyle = 1, crossSize = 10, crossGap = 4, crossThick = 2, crossColor = 1, crossDot = true, crossX = 0, crossY = 0, crossLink = false,
+	-- esp
 	espOn = false, espFps = 90, espMaxDist = 2000, espTeam = true, espTeamColor = false, espColor = 1,
 	espBox = true, espBoxStyle = 1, espFill = false, espFillOp = 0.15,
-	espName = true, espDist = true, espHealth = true, espWeapon = false, espTextSize = 13,
+	espName = true, espNameMode = 1, espDist = true, espHealth = true, espWeapon = false, espTextSize = 13,
 	espTracer = false, espTracerFrom = 1, espSkeleton = false, espHead = false,
 	espChams = false, espChamsFill = 0.5, espArrow = false, espArrowR = 160,
+	radarOn = false, radarSize = 140, radarRange = 250, radarTeam = true, radarPos = 2,
+	itemEsp = false, itemEspDist = 500, itemEspColor = 2,
+	-- movimento
 	flyOn = false, flySpeed = 60, speedOn = false, speedMode = 1, speed = 40,
-	jumpOn = false, jump = 90, infJump = false, noclip = false,
+	jumpOn = false, jump = 90, infJump = false, noclip = false, bhop = false,
+	nofall = false, antiVoid = false, voidY = -300,
 	spinOn = false, spinSpeed = 720, gravOn = false, gravity = 100,
 	fovOn = false, camFov = 90, afk = true, tpName = "—",
-	dmgOn = false, dmgMode = 2, dmgWant = 40, dmgBase = 10, dmgReach = 15, dmgTeam = true,
-	teamPick = "—", teamLocal = false, plPick = "—",
-	fullbright = false, noFog = false, clockOn = false, clockT = 14,
-	-- combate v4
-	aimTarget = 1, aimSticky = false, aimYOff = 0, aimLine = false, ignFriends = false,
-	trigOn = false, trigDelay = 0.12, clickOn = false, clickRate = 0.1, reachOn = false, reachSize = 12,
-	-- troll v4
-	invisOn = false, invisAlpha = 1, invisName = true, nofall = false, bhop = false, zoomInf = false,
-	clickTp = false, orbitOn = false, orbitSpeed = 2, orbitDist = 8, followOn = false, followDist = 5,
-	freecam = false, fcSpeed = 60, thirdP = false, godOn = false, invisGhost = false,
+	clickTp = false, wpPick = "—",
+	pullOn = false, pullDist = 4, pullHeight = 2,
+	orbitOn = false, orbitSpeed = 2, orbitDist = 8, followOn = false, followDist = 5,
+	freecam = false, fcSpeed = 60, zoomInf = false,
+	-- troll
+	godOn = false,
+	invisOn = false, invisAlpha = 1, invisName = true, invisGhost = false,
+	-- torcida
+	teamPick = "—", teamLocal = false,
+	-- jogadores
+	plPick = "—",
+	-- mundo
+	fullbright = false, brightness = 2, noFog = false, clockOn = false, clockT = 14,
+	xray = false, xrayAlpha = 0.6, autoRejoin = false,
 	-- otimizacao
 	opLow = false, opQuality = 1, opNoShadow = false, opNoFx = false, opNoPart = false, opNoLight = false,
 	opNoTex = false, opPlastic = false, opNoSound = false, opWater = false, opNoGrass = false,
 	opHideAcc = false, opFpsCap = false, opCap = 60, opNo3D = false,
-	uiAnim = true, uiFps = true, uiScaleMul = 1, notif = true,
-	-- v5
-	aimOnlyTarget = false, hbPart = 1, espNameMode = 1,
-	crossOn = false, crossStyle = 1, crossSize = 10, crossGap = 4, crossThick = 2, crossColor = 1, crossDot = true, crossX = 0, crossY = 0, crossLink = false,
-	radarOn = false, radarSize = 140, radarRange = 250, radarTeam = true, radarPos = 2,
-	itemEsp = false, itemEspDist = 500, itemEspColor = 2,
-	antiVoid = false, voidY = -300, xray = false, xrayAlpha = 0.6, brightness = 2, autoRejoin = false,
+	-- seguranca
 	hideBlur = false, ghostBtn = false, ghostCorner = 1, panicKey = "End", menuKey = "RightShift", panicMode = 2,
-	wpPick = "—", cfgPick = "—",
+	-- config / painel
+	uiAnim = true, uiFps = true, uiScaleMul = 1, notif = true, cfgPick = "—",
 }
 
 local C = {
-	bg = Color3.fromRGB(10, 10, 13), panel = Color3.fromRGB(15, 15, 19), card = Color3.fromRGB(21, 21, 27),
-	row = Color3.fromRGB(29, 29, 37), rowHover = Color3.fromRGB(38, 38, 48), line = Color3.fromRGB(42, 42, 54),
-	red = Color3.fromRGB(235, 25, 45), redDark = Color3.fromRGB(110, 8, 18), redSoft = Color3.fromRGB(46, 15, 21),
-	text = Color3.fromRGB(238, 238, 242), dim = Color3.fromRGB(128, 128, 142), off = Color3.fromRGB(54, 54, 66),
-	good = Color3.fromRGB(60, 220, 120),
+	bg = Color3.fromRGB(9, 9, 12), panel = Color3.fromRGB(14, 14, 18), card = Color3.fromRGB(20, 20, 26),
+	row = Color3.fromRGB(28, 28, 36), rowHover = Color3.fromRGB(37, 37, 47), line = Color3.fromRGB(41, 41, 53),
+	red = Color3.fromRGB(235, 25, 45), redDark = Color3.fromRGB(105, 8, 18), redSoft = Color3.fromRGB(44, 15, 20),
+	text = Color3.fromRGB(240, 240, 244), dim = Color3.fromRGB(130, 130, 144), off = Color3.fromRGB(53, 53, 65),
+	good = Color3.fromRGB(60, 220, 120), warn = Color3.fromRGB(255, 180, 60),
 }
 local HIDE = {on = false, auto = false, clean = false, snap = nil}
 local wl = {}
@@ -226,7 +242,7 @@ local LOGO
 do
 	local ok = pcall(function()
 		if not (writefile and getcustomasset) then return end
-		local fname = "tfj_logo_v1.png"
+		local fname = "tfj_logo_v2.png"
 		if not (isfile and isfile(fname)) then writefile(fname, b64decode(LOGO_B64)) end
 		LOGO = getcustomasset(fname)
 	end)
@@ -243,7 +259,7 @@ local function logoImage(cls, props, parent)
 	return nil, false
 end
 
----------------------------------------------------------------- SISTEMA DE KEY (v2)
+---------------------------------------------------------------- SISTEMA DE KEY (v6, profissional)
 local AUTO_LOGIN = false
 local KEY_FILE = "XIT_TFJ/acesso.dat"
 
@@ -265,75 +281,83 @@ local function runGate()
 
 	local passed, closed = false, false
 	local vp = getCam().ViewportSize
-	local ks = math.clamp(math.min(vp.X / 420, vp.Y / 430), 0.6, 1.1)
+	local ks = math.clamp(math.min(vp.X / 440, vp.Y / 460), 0.55, 1.1)
 
-	local dim = new("Frame", {Size = UDim2.fromScale(1, 1), BackgroundColor3 = BLACK, BackgroundTransparency = 0.4, BorderSizePixel = 0, Active = true}, gui)
+	local dim = new("Frame", {Size = UDim2.fromScale(1, 1), BackgroundColor3 = BLACK, BackgroundTransparency = 0.35, BorderSizePixel = 0, Active = true}, gui)
 	local kw = new("Frame", {
-		AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(380, 396),
+		AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(392, 412),
 		BackgroundColor3 = C.bg, BorderSizePixel = 0, Active = true,
 	}, gui)
-	corner(kw, 16)
+	corner(kw, 18)
 	stroke(kw, C.line, 1)
 	new("UIScale", {Scale = ks}, kw)
-	local topbar = new("Frame", {Size = UDim2.new(1, -32, 0, 3), Position = UDim2.fromOffset(16, 0), BackgroundColor3 = C.red, BorderSizePixel = 0}, kw)
+	new("UIGradient", {Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(17, 9, 11), Color3.fromRGB(6, 6, 7))}, kw)
+	local topbar = new("Frame", {Size = UDim2.new(1, -40, 0, 3), Position = UDim2.fromOffset(20, 0), BackgroundColor3 = C.red, BorderSizePixel = 0}, kw)
 	corner(topbar, 2)
 	new("UIGradient", {Color = ColorSequence.new({
 		ColorSequenceKeypoint.new(0, C.redDark), ColorSequenceKeypoint.new(0.5, RED), ColorSequenceKeypoint.new(1, C.redDark),
 	})}, topbar)
 
-	local lg = logoImage("ImageLabel", {Size = UDim2.fromOffset(92, 92), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 24)}, kw)
+	local badge = tl(kw, {
+		Text = "MEGA UPDATE", Size = UDim2.fromOffset(110, 20), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 14),
+		BackgroundTransparency = 0, BackgroundColor3 = C.redSoft, TextColor3 = C.red, Font = Enum.Font.GothamBlack, TextSize = 10,
+	})
+	corner(badge, 10)
+	stroke(badge, C.redDark, 1)
+
+	local lg = logoImage("ImageLabel", {Size = UDim2.fromOffset(96, 96), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 44)}, kw)
 	if not lg then
 		lg = tl(kw, {
-			Text = "TFJ", Size = UDim2.fromOffset(84, 84), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 28),
-			BackgroundTransparency = 0, BackgroundColor3 = C.red, TextColor3 = BLACK, Font = Enum.Font.GothamBlack, TextSize = 26,
+			Text = "TFJ", Size = UDim2.fromOffset(88, 88), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 48),
+			BackgroundTransparency = 0, BackgroundColor3 = C.red, TextColor3 = BLACK, Font = Enum.Font.GothamBlack, TextSize = 28,
 		})
-		corner(lg, 42)
+		corner(lg, 44)
 	end
-	tl(kw, {Text = "XIT DA FACÇÃO", Size = UDim2.new(1, 0, 0, 24), Position = UDim2.fromOffset(0, 124), TextColor3 = WHITE, Font = Enum.Font.GothamBlack, TextSize = 21})
-	tl(kw, {Text = "TORCIDA FACÇÃO JOVEM  •  ACESSO PREMIUM", Size = UDim2.new(1, 0, 0, 14), Position = UDim2.fromOffset(0, 150), TextColor3 = C.red, Font = Enum.Font.GothamBold, TextSize = 10})
-	new("Frame", {Size = UDim2.new(1, -48, 0, 1), Position = UDim2.fromOffset(24, 180), BackgroundColor3 = C.line, BorderSizePixel = 0}, kw)
-	tl(kw, {Text = "LICENÇA DE ACESSO", Size = UDim2.new(1, -48, 0, 14), Position = UDim2.fromOffset(24, 188), TextColor3 = C.dim, Font = Enum.Font.GothamBold, TextSize = 10, TextXAlignment = Enum.TextXAlignment.Left})
+	tl(kw, {Text = "XIT DA FACÇÃO", Size = UDim2.new(1, 0, 0, 24), Position = UDim2.fromOffset(0, 148), TextColor3 = WHITE, Font = Enum.Font.GothamBlack, TextSize = 22})
+	tl(kw, {Text = "TORCIDA FACÇÃO JOVEM  •  PAINEL PROFISSIONAL", Size = UDim2.new(1, 0, 0, 14), Position = UDim2.fromOffset(0, 174), TextColor3 = C.red, Font = Enum.Font.GothamBold, TextSize = 10})
+	new("Frame", {Size = UDim2.new(1, -56, 0, 1), Position = UDim2.fromOffset(28, 202), BackgroundColor3 = C.line, BorderSizePixel = 0}, kw)
+	tl(kw, {Text = "LICENÇA DE ACESSO", Size = UDim2.new(1, -56, 0, 14), Position = UDim2.fromOffset(28, 210), TextColor3 = C.dim, Font = Enum.Font.GothamBold, TextSize = 10, TextXAlignment = Enum.TextXAlignment.Left})
 
-	local inp = new("Frame", {Size = UDim2.new(1, -48, 0, 44), Position = UDim2.fromOffset(24, 208), BackgroundColor3 = C.row, BorderSizePixel = 0}, kw)
-	corner(inp, 10)
+	local inp = new("Frame", {Size = UDim2.new(1, -56, 0, 46), Position = UDim2.fromOffset(28, 230), BackgroundColor3 = C.row, BorderSizePixel = 0}, kw)
+	corner(inp, 11)
 	local inpStroke = stroke(inp, C.line, 1)
-	local pill = tl(inp, {Text = "KEY", Size = UDim2.fromOffset(48, 44), BackgroundTransparency = 0, BackgroundColor3 = C.red, TextColor3 = BLACK, Font = Enum.Font.GothamBlack, TextSize = 12})
-	corner(pill, 10)
+	local pill = tl(inp, {Text = "KEY", Size = UDim2.fromOffset(50, 46), BackgroundTransparency = 0, BackgroundColor3 = C.red, TextColor3 = BLACK, Font = Enum.Font.GothamBlack, TextSize = 12})
+	corner(pill, 11)
 	new("UIGradient", {Rotation = 90, Color = ColorSequence.new(RED, C.redDark)}, pill)
 	local box = new("TextBox", {
 		Text = "", PlaceholderText = "TFJ-XXXX-XXX", PlaceholderColor3 = C.dim, ClearTextOnFocus = false,
-		Size = UDim2.new(1, -64, 1, 0), Position = UDim2.fromOffset(58, 0), BackgroundTransparency = 1,
+		Size = UDim2.new(1, -66, 1, 0), Position = UDim2.fromOffset(60, 0), BackgroundTransparency = 1,
 		TextColor3 = WHITE, Font = Enum.Font.GothamMedium, TextSize = 14, TextXAlignment = Enum.TextXAlignment.Left,
 	}, inp)
 	box.Focused:Connect(function() inpStroke.Color = C.red end)
 	box.FocusLost:Connect(function() inpStroke.Color = C.line end)
 
-	local msg = tl(kw, {Text = "", Size = UDim2.new(1, -48, 0, 16), Position = UDim2.fromOffset(24, 258), TextColor3 = C.dim, Font = Enum.Font.GothamBold, TextSize = 11})
+	local msg = tl(kw, {Text = "", Size = UDim2.new(1, -56, 0, 16), Position = UDim2.fromOffset(28, 282), TextColor3 = C.dim, Font = Enum.Font.GothamBold, TextSize = 11})
 
 	local remember = true
-	local chk = new("TextButton", {Text = "", Size = UDim2.fromOffset(18, 18), Position = UDim2.fromOffset(24, 282), BackgroundColor3 = C.row, AutoButtonColor = false}, kw)
+	local chk = new("TextButton", {Text = "", Size = UDim2.fromOffset(18, 18), Position = UDim2.fromOffset(28, 306), BackgroundColor3 = C.row, AutoButtonColor = false}, kw)
 	corner(chk, 5)
 	stroke(chk, C.line, 1)
 	local chkFill = new("Frame", {Size = UDim2.fromOffset(10, 10), Position = UDim2.fromOffset(4, 4), BackgroundColor3 = C.red, BorderSizePixel = 0}, chk)
 	corner(chkFill, 3)
 	chk.Activated:Connect(function() remember = not remember; chkFill.Visible = remember end)
-	tl(kw, {Text = "Lembrar meu acesso neste dispositivo", Size = UDim2.new(1, -60, 0, 18), Position = UDim2.fromOffset(50, 282), TextColor3 = C.dim, TextSize = 11, TextXAlignment = Enum.TextXAlignment.Left})
+	tl(kw, {Text = "Lembrar meu acesso neste dispositivo", Size = UDim2.new(1, -64, 0, 18), Position = UDim2.fromOffset(54, 306), TextColor3 = C.dim, TextSize = 11, TextXAlignment = Enum.TextXAlignment.Left})
 
 	local btn = new("TextButton", {
-		Text = "VALIDAR ACESSO", Size = UDim2.new(1, -48, 0, 46), Position = UDim2.fromOffset(24, 314), BackgroundColor3 = C.red,
+		Text = "VALIDAR ACESSO", Size = UDim2.new(1, -56, 0, 48), Position = UDim2.fromOffset(28, 338), BackgroundColor3 = C.red,
 		TextColor3 = BLACK, Font = Enum.Font.GothamBlack, TextSize = 14, AutoButtonColor = false,
 	}, kw)
-	corner(btn, 10)
+	corner(btn, 11)
 	new("UIGradient", {Rotation = 90, Color = ColorSequence.new(RED, C.redDark)}, btn)
 
-	local prog = new("Frame", {Size = UDim2.new(1, -48, 0, 46), Position = UDim2.fromOffset(24, 314), BackgroundTransparency = 1, Visible = false}, kw)
+	local prog = new("Frame", {Size = UDim2.new(1, -56, 0, 48), Position = UDim2.fromOffset(28, 338), BackgroundTransparency = 1, Visible = false}, kw)
 	local progLbl = tl(prog, {Text = "", Size = UDim2.new(1, 0, 0, 20), TextColor3 = C.text, Font = Enum.Font.GothamMedium, TextSize = 12})
 	local track0 = new("Frame", {Size = UDim2.new(1, 0, 0, 6), Position = UDim2.fromOffset(0, 28), BackgroundColor3 = C.row, BorderSizePixel = 0}, prog)
 	corner(track0, 3)
 	local fill = new("Frame", {Size = UDim2.new(0, 0, 1, 0), BackgroundColor3 = C.red, BorderSizePixel = 0}, track0)
 	corner(fill, 3)
 
-	tl(kw, {Text = "v5.3  •  bonde do bate e roda  •  acesso protegido", Size = UDim2.new(1, 0, 0, 14), Position = UDim2.new(0, 0, 1, -24), TextColor3 = C.dim, TextSize = 10})
+	tl(kw, {Text = "v6.0  •  mega update  •  acesso protegido", Size = UDim2.new(1, 0, 0, 14), Position = UDim2.new(0, 0, 1, -24), TextColor3 = C.dim, TextSize = 10})
 	local xb = new("TextButton", {
 		Text = "X", Size = UDim2.fromOffset(26, 24), Position = UDim2.new(1, -36, 0, 12), BackgroundColor3 = C.row, TextColor3 = C.dim,
 		Font = Enum.Font.GothamBold, TextSize = 12, AutoButtonColor = false,
@@ -359,10 +383,10 @@ local function runGate()
 			end
 			btn.Visible = false
 			prog.Visible = true
-			for _, st in ipairs({{"Validando licença...", 0.3}, {"Carregando módulos...", 0.7}, {"Iniciando interface...", 1}}) do
+			for _, st in ipairs({{"Validando licença...", 0.3}, {"Carregando módulos...", 0.65}, {"Montando interface...", 1}}) do
 				progLbl.Text = st[1]
 				tw(fill, {Size = UDim2.new(st[2], 0, 1, 0)}, 0.35)
-				task.wait(0.4)
+				task.wait(0.35)
 			end
 			passed = true
 		else
@@ -427,7 +451,7 @@ local function build(p)
 		}
 	end)
 end
--- mantém o cache sempre alinhado com o personagem atual (respawn, troca de cabeça, carregamento lento)
+-- mantém o cache sempre alinhado com o personagem atual (respawn, troca de parte, carregamento lento)
 local function reconcile()
 	for _, p in ipairs(plist) do
 		local c = p.Character
@@ -488,7 +512,29 @@ track(Players.PlayerAdded:Connect(addP))
 track(Players.PlayerRemoving:Connect(remP))
 for _, p in ipairs(Players:GetPlayers()) do addP(p) end
 
----------------------------------------------------------------- HITBOX / HITHEAD
+-- lista de alvos já filtrada pela prioridade escolhida (usada por hitbox e head size)
+-- 1 = todos os inimigos, 2 = só o mais próximo de mim, 3 = só o jogador selecionado em "Jogadores"
+local function priorityTargets(mode, teamCheck, cpos)
+	if mode == 3 then
+		local p = Players:FindFirstChild(S.plPick or "")
+		if p and isEnemy(p, teamCheck) then return {p} end
+		return {}
+	end
+	if mode == 2 and cpos then
+		local best, bd = nil, math.huge
+		for _, p in ipairs(plist) do
+			local i = info[p]
+			if i and isEnemy(p, teamCheck) then
+				local d = (i.root.Position - cpos).Magnitude
+				if d < bd then bd = d; best = p end
+			end
+		end
+		return best and {best} or {}
+	end
+	return plist
+end
+
+---------------------------------------------------------------- HITBOX / HEAD SIZE
 local saved = setmetatable({}, {__mode = "k"})
 local adorns = {}
 local dirty = false
@@ -534,15 +580,28 @@ local function setSphere(head, on, radius, trans, color)
 end
 local function hitStep()
 	local anyOn = S.hbOn or S.hsOn
+	if not anyOn and not dirty then return end
 	local cam = getCam()
 	local cpos = cam and cam.CFrame.Position
-	if not anyOn and not dirty then return end
+
+	local hbTargets, hsTargets = {}, {}
+	if S.hbOn then
+		local set = {}
+		for _, p in ipairs(priorityTargets(S.hbPriority, S.hbTeam, cpos)) do set[p] = true end
+		hbTargets = set
+	end
+	if S.hsOn then
+		local set = {}
+		for _, p in ipairs(priorityTargets(S.hsPriority, S.hsTeam, cpos)) do set[p] = true end
+		hsTargets = set
+	end
+
 	dirty = anyOn
 	for _, p in ipairs(plist) do
 		local i = info[p]
 		if i then
 			local alive = i.c.Parent and i.hum.Health > 0
-			local hbOn = S.hbOn and alive and isEnemy(p, S.hbTeam)
+			local hbOn = S.hbOn and alive and hbTargets[p]
 			local want = (S.hbPart == 2 and i.torso) or i.root
 			if hbOn and want == i.root then
 				expand(i.root, Vector3.new(S.hbW, S.hbH, S.hbW), S.hbTrans, col(S.hbColor))
@@ -559,7 +618,7 @@ local function hitStep()
 			local head = i.head
 			if head then
 				local inRange = not cpos or (i.root.Position - cpos).Magnitude <= S.hsDist
-				if S.hsOn and alive and inRange and isEnemy(p, S.hsTeam) then
+				if S.hsOn and alive and inRange and hsTargets[p] then
 					local sz = S.hsSize
 					local mode = S.hsMode
 					local trans = (mode == 2) and S.hsTrans or 1
@@ -577,6 +636,8 @@ local function hitStep()
 		if not head.Parent then a:Destroy(); adorns[head] = nil else P(a, "Visible", not HIDE.on) end
 	end
 end
+
+local TR = {orbit = 0, nfHum = nil, nfApplied = false, saved = nil, specOn = false}
 
 ---------------------------------------------------------------- AIMBOT
 local HAS_DRAW = false
@@ -946,8 +1007,7 @@ local function espStep(cam, now)
 	end
 end
 
----------------------------------------------------------------- TROLL
-local TR = {orbit = 0, nfHum = nil, nfApplied = false, saved = nil}
+---------------------------------------------------------------- MOVIMENTO (fly, speed, jump, etc.)
 local flyBV, flyBG
 local flyUp, flyDown = false, false
 local wsApplied, jpApplied, gravApplied, fovApplied = false, false, false, false
@@ -1095,59 +1155,65 @@ track(LP.Idled:Connect(function()
 	end
 end))
 
-
----------------------------------------------------------------- UI v5
-local uiScale = math.clamp(math.min(getCam().ViewportSize.X / 700, getCam().ViewportSize.Y / 440), 0.5, 1.15)
-local WIN_W, WIN_H = 660, 410
+---------------------------------------------------------------- JANELA PRINCIPAL
+local uiScale = math.clamp(math.min(getCam().ViewportSize.X / 720, getCam().ViewportSize.Y / 460), 0.5, 1.15)
+local WIN_W, WIN_H = 700, 430
 
 local win = new("Frame", {
 	Name = "W", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
 	Size = UDim2.fromOffset(WIN_W, WIN_H), BackgroundColor3 = C.bg, BorderSizePixel = 0,
 }, gui)
-corner(win, 14)
+corner(win, 16)
 stroke(win, C.line, 1)
 local winScale = new("UIScale", {Scale = uiScale}, win)
 
-local top = new("Frame", {Size = UDim2.new(1, 0, 0, 52), BackgroundColor3 = C.panel, BorderSizePixel = 0, Active = true}, win)
-corner(top, 14)
-new("Frame", {Size = UDim2.new(1, 0, 0, 14), Position = UDim2.new(0, 0, 1, -14), BackgroundColor3 = C.panel, BorderSizePixel = 0}, top)
-local accent = new("Frame", {Size = UDim2.new(1, 0, 0, 2), Position = UDim2.fromOffset(0, 52), BackgroundColor3 = C.red, BorderSizePixel = 0}, win)
+local top = new("Frame", {Size = UDim2.new(1, 0, 0, 56), BackgroundColor3 = C.panel, BorderSizePixel = 0, Active = true}, win)
+corner(top, 16)
+new("Frame", {Size = UDim2.new(1, 0, 0, 16), Position = UDim2.new(0, 0, 1, -16), BackgroundColor3 = C.panel, BorderSizePixel = 0}, top)
+local accent = new("Frame", {Size = UDim2.new(1, 0, 0, 2), Position = UDim2.fromOffset(0, 56), BackgroundColor3 = C.red, BorderSizePixel = 0}, win)
 new("UIGradient", {Color = ColorSequence.new({
 	ColorSequenceKeypoint.new(0, C.redDark), ColorSequenceKeypoint.new(0.5, RED), ColorSequenceKeypoint.new(1, C.redDark),
 })}, accent)
 
-local logo = logoImage("ImageLabel", {Size = UDim2.fromOffset(40, 40), Position = UDim2.fromOffset(10, 6)}, top)
+local logo = logoImage("ImageLabel", {Size = UDim2.fromOffset(42, 42), Position = UDim2.fromOffset(12, 7)}, top)
 if not logo then
 	logo = tl(top, {
-		Text = "X", Size = UDim2.fromOffset(32, 32), Position = UDim2.fromOffset(12, 10), BackgroundTransparency = 0,
+		Text = "X", Size = UDim2.fromOffset(34, 34), Position = UDim2.fromOffset(14, 11), BackgroundTransparency = 0,
 		BackgroundColor3 = C.red, TextColor3 = BLACK, Font = Enum.Font.GothamBlack, TextSize = 20,
 	})
-	corner(logo, 8)
+	corner(logo, 9)
 end
-tl(top, {Text = "XIT DA FACÇÃO", Size = UDim2.fromOffset(200, 20), Position = UDim2.fromOffset(58, 8), TextColor3 = WHITE, Font = Enum.Font.GothamBlack, TextSize = 16, TextXAlignment = Enum.TextXAlignment.Left})
-tl(top, {Text = "TFJ  •  ULTIMATE  •  v5.3", Size = UDim2.fromOffset(200, 14), Position = UDim2.fromOffset(58, 29), TextColor3 = C.red, Font = Enum.Font.GothamBold, TextSize = 9, TextXAlignment = Enum.TextXAlignment.Left})
+tl(top, {Text = "XIT DA FACÇÃO", Size = UDim2.fromOffset(220, 20), Position = UDim2.fromOffset(62, 9), TextColor3 = WHITE, Font = Enum.Font.GothamBlack, TextSize = 16, TextXAlignment = Enum.TextXAlignment.Left})
+local verLbl = tl(top, {Text = "TFJ  •  MEGA UPDATE  •  v6.0", Size = UDim2.fromOffset(220, 14), Position = UDim2.fromOffset(62, 30), TextColor3 = C.red, Font = Enum.Font.GothamBold, TextSize = 9, TextXAlignment = Enum.TextXAlignment.Left})
 
-local searchFrame = new("Frame", {Size = UDim2.fromOffset(170, 28), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -154, 0, 26), BackgroundColor3 = C.row, BorderSizePixel = 0}, top)
-corner(searchFrame, 8)
+-- faixa de status sempre visível: FPS, ping, jogadores
+local statusStrip = new("Frame", {Size = UDim2.fromOffset(238, 24), Position = UDim2.fromOffset(62, 46), BackgroundColor3 = C.row, BorderSizePixel = 0}, top)
+corner(statusStrip, 7)
+local fpsTop = tl(statusStrip, {Text = "FPS --", Size = UDim2.fromOffset(74, 24), Position = UDim2.fromOffset(8, 0), TextColor3 = C.good, Font = Enum.Font.GothamBold, TextSize = 10, TextXAlignment = Enum.TextXAlignment.Left})
+local pingTop = tl(statusStrip, {Text = "PING --", Size = UDim2.fromOffset(80, 24), Position = UDim2.fromOffset(82, 0), TextColor3 = C.dim, Font = Enum.Font.GothamBold, TextSize = 10, TextXAlignment = Enum.TextXAlignment.Left})
+local plrTop = tl(statusStrip, {Text = "PLAYERS --", Size = UDim2.fromOffset(90, 24), Position = UDim2.fromOffset(158, 0), TextColor3 = C.dim, Font = Enum.Font.GothamBold, TextSize = 10, TextXAlignment = Enum.TextXAlignment.Left})
+
+local searchFrame = new("Frame", {Size = UDim2.fromOffset(170, 30), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -168, 0, 28), BackgroundColor3 = C.row, BorderSizePixel = 0}, top)
+corner(searchFrame, 9)
 local searchBox = new("TextBox", {
 	Size = UDim2.new(1, -20, 1, 0), Position = UDim2.fromOffset(10, 0), BackgroundTransparency = 1, Text = "",
-	PlaceholderText = "Buscar função...", PlaceholderColor3 = C.dim, TextColor3 = WHITE, Font = Enum.Font.GothamMedium,
+	PlaceholderText = "🔎 Buscar função...", PlaceholderColor3 = C.dim, TextColor3 = WHITE, Font = Enum.Font.GothamMedium,
 	TextSize = 12, TextXAlignment = Enum.TextXAlignment.Left, ClearTextOnFocus = false,
 }, searchFrame)
 
 local function topBtn(txtv, xoff, w, bg)
 	local b = new("TextButton", {
-		Text = txtv, Size = UDim2.fromOffset(w, 26), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, xoff, 0, 26),
+		Text = txtv, Size = UDim2.fromOffset(w, 28), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, xoff, 0, 28),
 		BackgroundColor3 = bg, TextColor3 = WHITE, Font = Enum.Font.GothamBold, TextSize = w > 40 and 10 or 14, AutoButtonColor = false,
 	}, top)
-	corner(b, 7)
+	corner(b, 8)
 	b.MouseEnter:Connect(function() tw(b, {BackgroundColor3 = C.red}) end)
 	b.MouseLeave:Connect(function() tw(b, {BackgroundColor3 = bg}) end)
 	return b
 end
-local closeBtn = topBtn("X", -10, 30, C.redDark)
-local minBtn = topBtn("—", -46, 30, C.row)
-local panicBtn = topBtn("PÂNICO", -82, 64, C.redDark)
+local closeBtn = topBtn("✕", -10, 32, C.redDark)
+local minBtn = topBtn("—", -48, 32, C.row)
+local panicBtn = topBtn("⛔ PÂNICO", -88, 72, C.redDark)
 
 local function draggable(handle, target, onTap)
 	local drag, startPos, base, startInput, moved = false, nil, nil, nil, 0
@@ -1208,20 +1274,20 @@ holdBtn("SOBE", 0, function(v) flyUp = v end)
 holdBtn("DESCE", 64, function(v) flyDown = v end)
 
 ---------------------------------------------------------------- SIDEBAR
-local sidebar = new("Frame", {Position = UDim2.fromOffset(10, 62), Size = UDim2.new(0, 156, 1, -72), BackgroundColor3 = C.panel, BorderSizePixel = 0}, win)
-corner(sidebar, 12)
+local sidebar = new("Frame", {Position = UDim2.fromOffset(10, 66), Size = UDim2.new(0, 168, 1, -76), BackgroundColor3 = C.panel, BorderSizePixel = 0}, win)
+corner(sidebar, 13)
 stroke(sidebar, C.line, 1)
 
-local profile = new("Frame", {Position = UDim2.fromOffset(8, 8), Size = UDim2.new(1, -16, 0, 52), BackgroundColor3 = C.row, BorderSizePixel = 0}, sidebar)
+local profile = new("Frame", {Position = UDim2.fromOffset(8, 8), Size = UDim2.new(1, -16, 0, 54), BackgroundColor3 = C.row, BorderSizePixel = 0}, sidebar)
 corner(profile, 10)
 local avatar = new("ImageLabel", {
-	Position = UDim2.fromOffset(8, 8), Size = UDim2.fromOffset(36, 36), BackgroundColor3 = C.panel, BorderSizePixel = 0,
+	Position = UDim2.fromOffset(8, 8), Size = UDim2.fromOffset(38, 38), BackgroundColor3 = C.panel, BorderSizePixel = 0,
 	Image = "", ScaleType = Enum.ScaleType.Crop,
 }, profile)
-corner(avatar, 18)
+corner(avatar, 19)
 stroke(avatar, C.red, 1.5)
-tl(profile, {Text = LP.Name, Position = UDim2.fromOffset(52, 8), Size = UDim2.new(1, -58, 0, 16), TextColor3 = WHITE, Font = Enum.Font.GothamBold, TextSize = 11, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd})
-tl(profile, {Text = (LP.DisplayName ~= LP.Name) and LP.DisplayName or "Jogador", Position = UDim2.fromOffset(52, 26), Size = UDim2.new(1, -58, 0, 14), TextColor3 = C.dim, TextSize = 10, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd})
+tl(profile, {Text = LP.Name, Position = UDim2.fromOffset(54, 8), Size = UDim2.new(1, -60, 0, 16), TextColor3 = WHITE, Font = Enum.Font.GothamBold, TextSize = 11, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd})
+tl(profile, {Text = (LP.DisplayName ~= LP.Name) and LP.DisplayName or "Jogador", Position = UDim2.fromOffset(54, 28), Size = UDim2.new(1, -60, 0, 14), TextColor3 = C.dim, TextSize = 10, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd})
 task.spawn(function()
 	local ok, img = pcall(function()
 		return Players:GetUserThumbnailAsync(LP.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size100x100)
@@ -1230,7 +1296,7 @@ task.spawn(function()
 end)
 
 local tabList = new("ScrollingFrame", {
-	Position = UDim2.fromOffset(0, 66), Size = UDim2.new(1, 0, 1, -118), BackgroundTransparency = 1, BorderSizePixel = 0,
+	Position = UDim2.fromOffset(0, 70), Size = UDim2.new(1, 0, 1, -122), BackgroundTransparency = 1, BorderSizePixel = 0,
 	ScrollBarThickness = 0, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y,
 }, sidebar)
 new("UIListLayout", {Padding = UDim.new(0, 3), SortOrder = Enum.SortOrder.LayoutOrder}, tabList)
@@ -1238,12 +1304,12 @@ new("UIPadding", {PaddingTop = UDim.new(0, 4), PaddingLeft = UDim.new(0, 8), Pad
 
 new("Frame", {Size = UDim2.new(1, -16, 0, 1), Position = UDim2.new(0, 8, 1, -48), BackgroundColor3 = C.line, BorderSizePixel = 0}, sidebar)
 local fpsLbl = tl(sidebar, {Text = "FPS 60", Size = UDim2.new(1, -16, 0, 16), Position = UDim2.new(0, 8, 1, -44), TextColor3 = C.red, Font = Enum.Font.GothamBold, TextSize = 11, TextXAlignment = Enum.TextXAlignment.Left})
-tl(sidebar, {Text = "bonde do bate e roda", Size = UDim2.new(1, -16, 0, 16), Position = UDim2.new(0, 8, 1, -26), TextColor3 = C.dim, TextSize = 10, TextXAlignment = Enum.TextXAlignment.Left})
+tl(sidebar, {Text = "made by nexus", Size = UDim2.new(1, -16, 0, 16), Position = UDim2.new(0, 8, 1, -26), TextColor3 = C.dim, TextSize = 10, TextXAlignment = Enum.TextXAlignment.Left})
 
-local pageHolder = new("Frame", {Position = UDim2.fromOffset(176, 62), Size = UDim2.new(1, -186, 1, -72), BackgroundTransparency = 1, ClipsDescendants = true}, win)
+local pageHolder = new("Frame", {Position = UDim2.fromOffset(188, 66), Size = UDim2.new(1, -198, 1, -76), BackgroundTransparency = 1, ClipsDescendants = true}, win)
 
 ---------------------------------------------------------------- NOTIFICAÇÕES
-local toasts = new("Frame", {Name = "T", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 12), Size = UDim2.fromOffset(240, 160), BackgroundTransparency = 1}, gui)
+local toasts = new("Frame", {Name = "T", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 12), Size = UDim2.fromOffset(260, 160), BackgroundTransparency = 1}, gui)
 new("UIListLayout", {Padding = UDim.new(0, 6), HorizontalAlignment = Enum.HorizontalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder}, toasts)
 local toastN = 0
 local function notify(text, good)
@@ -1254,12 +1320,12 @@ local function notify(text, good)
 	for _, k in ipairs(kids) do if k:IsA("TextLabel") then count = count + 1 end end
 	if count >= 4 then return end
 	local t = tl(toasts, {
-		Text = text, Size = UDim2.fromOffset(220, 28), BackgroundTransparency = 0.1, BackgroundColor3 = C.panel,
+		Text = text, Size = UDim2.fromOffset(240, 30), BackgroundTransparency = 0.08, BackgroundColor3 = C.panel,
 		TextColor3 = good == false and C.dim or WHITE, Font = Enum.Font.GothamMedium, TextSize = 12, LayoutOrder = toastN,
 	})
-	corner(t, 8)
+	corner(t, 9)
 	stroke(t, good == false and C.line or C.red, 1)
-	task.delay(1.6, function()
+	task.delay(1.7, function()
 		if t.Parent then
 			tw(t, {BackgroundTransparency = 1, TextTransparency = 1}, 0.25)
 			task.wait(0.3)
@@ -1287,7 +1353,7 @@ local function newPage(title, desc)
 	new("UIListLayout", {Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder}, sf)
 	new("UIPadding", {PaddingRight = UDim.new(0, 6), PaddingBottom = UDim.new(0, 8)}, sf)
 	local hd = new("Frame", {Size = UDim2.new(1, -6, 0, 44), BackgroundTransparency = 1, LayoutOrder = 0}, sf)
-	tl(hd, {Text = title, Size = UDim2.new(1, 0, 0, 24), TextColor3 = WHITE, Font = Enum.Font.GothamBlack, TextSize = 18, TextXAlignment = Enum.TextXAlignment.Left})
+	tl(hd, {Text = title, Size = UDim2.new(1, 0, 0, 24), TextColor3 = WHITE, Font = Enum.Font.GothamBlack, TextSize = 19, TextXAlignment = Enum.TextXAlignment.Left})
 	tl(hd, {Text = desc, Size = UDim2.new(1, 0, 0, 16), Position = UDim2.fromOffset(0, 24), TextColor3 = C.dim, TextSize = 11, TextXAlignment = Enum.TextXAlignment.Left})
 	return sf
 end
@@ -1336,7 +1402,7 @@ local function selectTab(name)
 	end
 end
 
-local function makeTab(name, group, builder, title, desc)
+local function makeTab(name, icon, group, builder, title, desc)
 	if group ~= lastGroup then
 		lastGroup = group
 		navOrder = navOrder + 1
@@ -1344,13 +1410,13 @@ local function makeTab(name, group, builder, title, desc)
 	end
 	navOrder = navOrder + 1
 	local b = new("TextButton", {
-		Text = name, Size = UDim2.new(1, 0, 0, 34), BackgroundColor3 = C.row, BackgroundTransparency = 1, TextColor3 = C.dim,
+		Text = icon .. "  " .. name, Size = UDim2.new(1, 0, 0, 34), BackgroundColor3 = C.row, BackgroundTransparency = 1, TextColor3 = C.dim,
 		Font = Enum.Font.GothamBold, TextSize = 12, AutoButtonColor = false, LayoutOrder = navOrder,
 		TextXAlignment = Enum.TextXAlignment.Left,
 	}, tabList)
 	corner(b, 8)
-	new("UIPadding", {PaddingLeft = UDim.new(0, 16)}, b)
-	local ind = new("Frame", {Name = "Ind", Size = UDim2.new(0, 3, 0.5, 0), Position = UDim2.new(0, -12, 0.25, 0), BackgroundColor3 = C.red, BorderSizePixel = 0, Visible = false}, b)
+	new("UIPadding", {PaddingLeft = UDim.new(0, 14)}, b)
+	local ind = new("Frame", {Name = "Ind", Size = UDim2.new(0, 3, 0.5, 0), Position = UDim2.new(0, -10, 0.25, 0), BackgroundColor3 = C.red, BorderSizePixel = 0, Visible = false}, b)
 	corner(ind, 2)
 	b.MouseEnter:Connect(function() if activePage ~= pages[name] then tw(b, {BackgroundTransparency = 0, BackgroundColor3 = C.row}, 0.1) end end)
 	b.MouseLeave:Connect(function() if activePage ~= pages[name] then tw(b, {BackgroundTransparency = 1}, 0.1) end end)
@@ -1367,14 +1433,14 @@ local function card(title)
 	}, curPage)
 	f:SetAttribute("card", true)
 	f:SetAttribute("title", title:lower())
-	corner(f, 10)
+	corner(f, 11)
 	stroke(f, C.line, 1)
 	new("UIListLayout", {SortOrder = Enum.SortOrder.LayoutOrder}, f)
-	local hd = new("TextButton", {Text = "", Size = UDim2.new(1, 0, 0, 36), BackgroundTransparency = 1, LayoutOrder = 0, AutoButtonColor = false}, f)
-	local bar = new("Frame", {Size = UDim2.fromOffset(3, 14), Position = UDim2.fromOffset(12, 11), BackgroundColor3 = C.red, BorderSizePixel = 0}, hd)
+	local hd = new("TextButton", {Text = "", Size = UDim2.new(1, 0, 0, 38), BackgroundTransparency = 1, LayoutOrder = 0, AutoButtonColor = false}, f)
+	local bar = new("Frame", {Size = UDim2.fromOffset(3, 15), Position = UDim2.fromOffset(13, 11.5), BackgroundColor3 = C.red, BorderSizePixel = 0}, hd)
 	corner(bar, 2)
-	tl(hd, {Text = title, Size = UDim2.new(1, -60, 1, 0), Position = UDim2.fromOffset(24, 0), TextColor3 = WHITE, Font = Enum.Font.GothamBlack, TextSize = 12, TextXAlignment = Enum.TextXAlignment.Left})
-	local chev = tl(hd, {Text = "−", Size = UDim2.fromOffset(30, 36), Position = UDim2.new(1, -36, 0, 0), TextColor3 = C.dim, Font = Enum.Font.GothamBold, TextSize = 18})
+	tl(hd, {Text = title, Size = UDim2.new(1, -62, 1, 0), Position = UDim2.fromOffset(25, 0), TextColor3 = WHITE, Font = Enum.Font.GothamBlack, TextSize = 12.5, TextXAlignment = Enum.TextXAlignment.Left})
+	local chev = tl(hd, {Text = "−", Size = UDim2.fromOffset(32, 38), Position = UDim2.new(1, -38, 0, 0), TextColor3 = C.dim, Font = Enum.Font.GothamBold, TextSize = 18})
 	local body = new("Frame", {Name = "Body", Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, LayoutOrder = 1}, f)
 	new("UIListLayout", {Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder}, body)
 	new("UIPadding", {PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8), PaddingBottom = UDim.new(0, 10)}, body)
@@ -1614,9 +1680,9 @@ local function status(parent, text, h)
 	})
 end
 
----------------------------------------------------------------- v5: SERVIÇOS E MÓDULOS
+---------------------------------------------------------------- v6: SERVIÇOS E MÓDULOS
 local Lighting, TeleportService, HttpService, Stats = svc("Lighting"), svc("TeleportService"), svc("HttpService"), svc("Stats")
-local Teams = svc("Teams")
+local Teams, RS = svc("Teams"), svc("ReplicatedStorage")
 local nc = newcclosure or function(f) return f end
 local alive = true
 
@@ -1701,56 +1767,30 @@ do
 	track(LP.CharacterAdded:Connect(function(ch) watchAll(ch); watchAll(LP:WaitForChild("Backpack")) end))
 end
 
----------------------------------------------------------------- TROLL: invisível, click TP, freecam, waypoint
+---------------------------------------------------------------- TELEPORTE E ESPECTAR
 do
-	-- invisível (efeito local: só você vê o personagem sumir)
-	local invSaved = setmetatable({}, {__mode = "k"})
-	local active, origDisp = false, nil
-	local function applyInvis(ch, alpha)
-		for _, v in ipairs(ch:GetDescendants()) do
-			if v:IsA("BasePart") or v:IsA("Decal") then
-				if invSaved[v] == nil then invSaved[v] = v.Transparency end
-				local target = math.max(invSaved[v], alpha)
-				if v.Transparency ~= target then v.Transparency = target end
+	function M.tpCF(cf)
+		local root = myRoot()
+		if not root then notify("Personagem não carregado", false) return false end
+		task.spawn(function()
+			for _ = 1, 8 do
+				if not root.Parent then break end
+				root.CFrame = cf
+				root.AssemblyLinearVelocity = Vector3.zero
+				root.AssemblyAngularVelocity = Vector3.zero
+				task.wait()
 			end
-		end
+		end)
+		return true
 	end
-	local function restoreInvis()
-		for v, o in pairs(invSaved) do
-			pcall(function() v.Transparency = o end)
-			invSaved[v] = nil
-		end
-		local _, hum = myRoot()
-		if hum and origDisp then pcall(function() hum.DisplayDistanceType = origDisp end) end
-		origDisp = nil
+	function M.tpPlayer(name)
+		local p = Players:FindFirstChild(name or "")
+		if not p or p == LP then notify("Selecione um jogador", false) return end
+		local tr = p.Character and p.Character:FindFirstChild("HumanoidRootPart")
+		if not tr then notify(p.Name .. " está sem personagem", false) return end
+		if M.tpCF(tr.CFrame * CFrame.new(0, 0, 3)) then notify("Teleportado até " .. p.Name) end
 	end
-	task.spawn(function()
-		while gui.Parent do
-			local ch = LP.Character
-			if S.invisOn and ch then
-				active = true
-				pcall(applyInvis, ch, S.invisAlpha)
-				local hum = ch:FindFirstChildOfClass("Humanoid")
-				if hum then
-					if S.invisName then
-						if hum.DisplayDistanceType ~= Enum.HumanoidDisplayDistanceType.None then
-							origDisp = origDisp or hum.DisplayDistanceType
-							hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
-						end
-					elseif origDisp then
-						hum.DisplayDistanceType = origDisp; origDisp = nil
-					end
-				end
-			elseif active then
-				active = false
-				restoreInvis()
-			end
-			task.wait(0.25)
-		end
-	end)
-	onCleanup(restoreInvis)
 
-	-- teleporte por raycast
 	local rpTp = RaycastParams.new()
 	rpTp.FilterType = Enum.RaycastFilterType.Exclude
 	local function tpTo(x, y)
@@ -1773,20 +1813,122 @@ do
 		end
 	end))
 
+	-- espectar: a câmera fica presa no alvo mesmo quando ele morre e renasce
+	local spec = {name = nil}
+	local function camSelf()
+		local cam = getCam()
+		local root, hum = myRoot()
+		if cam then cam.CameraSubject = hum or cam.CameraSubject end
+	end
+	function M.spectate(on)
+		if on then
+			local p = Players:FindFirstChild(S.plPick or "")
+			if not p or p == LP then notify("Selecione um jogador", false) return end
+			spec.name = p.Name
+			TR.specOn = true
+			notify("Espectando " .. p.Name)
+		else
+			spec.name = nil
+			TR.specOn = false
+			camSelf()
+		end
+	end
+	function M.specStep()
+		if not TR.specOn then return end
+		local p = Players:FindFirstChild(spec.name or "")
+		if not p then M.spectate(false) return end
+		local h = p.Character and p.Character:FindFirstChildOfClass("Humanoid")
+		local cam = getCam()
+		if h and cam and cam.CameraSubject ~= h then cam.CameraSubject = h end
+	end
+	onCleanup(function() M.spectate(false) end)
+
 	function M.savePos()
 		local root = myRoot()
 		if root then TR.saved = root.CFrame end
 	end
 	function M.loadPos()
-		local root = myRoot()
-		if root and TR.saved then root.CFrame = TR.saved end
+		if TR.saved then M.tpCF(TR.saved) end
 	end
 	function M.sit()
 		local _, hum = myRoot()
 		if hum then hum.Sit = true end
 	end
 
-	-- zoom sem limite
+	-- puxar jogador: tenta um puxão real (via remote do próprio jogo, visto por todo mundo)
+	-- e cai pro visual (só na sua tela) quando o jogo não tem esse recurso
+	local PULLKW = {"pull", "grab", "drag", "carry", "tow", "hook", "net", "lasso", "capture", "arrest", "cuff", "kidnap", "puxa", "prender", "agarr"}
+	local function pullRemotes()
+		local out = {}
+		for _, r in ipairs({RS, Workspace}) do
+			for _, v in ipairs(r:GetDescendants()) do
+				if v:IsA("RemoteEvent") or v:IsA("RemoteFunction") then
+					local n = v.Name:lower()
+					for _, k in ipairs(PULLKW) do
+						if n:find(k, 1, true) then out[#out + 1] = v; break end
+					end
+				end
+			end
+		end
+		return out
+	end
+	function M.pullReal()
+		local p = Players:FindFirstChild(S.tpName or "")
+		if not p or p == LP then notify("Selecione um jogador", false) return end
+		local rems = pullRemotes()
+		if #rems == 0 then
+			notify("Esse jogo não tem remote de puxar. Use o visual.", false)
+			return
+		end
+		local hit = 0
+		for _, r in ipairs(rems) do
+			for _, arg in ipairs({p, p.Character, p.Name, p.UserId}) do
+				local ok = pcall(function()
+					if r:IsA("RemoteFunction") then r:InvokeServer(arg) else r:FireServer(arg) end
+				end)
+				if ok then hit = hit + 1 end
+			end
+		end
+		notify(hit > 0 and ("Tentei " .. #rems .. " remote(s) de puxar") or "Nenhum remote aceitou", hit > 0)
+	end
+	function M.pullToggle(on)
+		S.pullOn = on
+		if on then
+			local p = Players:FindFirstChild(S.tpName or "")
+			if not p or p == LP then
+				S.pullOn = false
+				if refresh.pullOn then refresh.pullOn() end
+				notify("Selecione um jogador pra puxar", false)
+				return
+			end
+			notify("Puxando " .. p.Name .. " (visual)")
+		end
+	end
+	function M.pullStep()
+		if not S.pullOn then return end
+		local me = myRoot()
+		local p = Players:FindFirstChild(S.tpName or "")
+		if not me or not p or p == LP then
+			S.pullOn = false
+			if refresh.pullOn then refresh.pullOn() end
+			return
+		end
+		local tr = p.Character and p.Character:FindFirstChild("HumanoidRootPart")
+		if not tr then return end
+		local behind = me.CFrame.LookVector * -1
+		local target = me.Position + behind * S.pullDist + Vector3.new(0, S.pullHeight - 2, 0)
+		tr.CFrame = CFrame.new(target, target - behind)
+		tr.AssemblyLinearVelocity = Vector3.zero
+		tr.AssemblyAngularVelocity = Vector3.zero
+	end
+	track(RunService.Heartbeat:Connect(function()
+		if S.pullOn then pcall(M.pullStep) end
+	end))
+	onCleanup(function() S.pullOn = false end)
+end
+
+---------------------------------------------------------------- ZOOM, FREECAM, WAYPOINTS
+do
 	local zoomOrig
 	function M.zoom(on)
 		pcall(function()
@@ -1805,7 +1947,6 @@ do
 	end
 	onCleanup(function() M.zoom(false) end)
 
-	-- freecam
 	local fc = {on = false, cf = nil, yaw = 0, pitch = 0}
 	function M.fcSet(on)
 		local cam = getCam()
@@ -1853,9 +1994,300 @@ do
 		cam.CFrame = fc.cf
 	end
 	onCleanup(function() M.fcSet(false) end)
+
+	local wps, order = {}, {}
+	function M.wpNames() return order end
+	function M.wpSave()
+		local root = myRoot()
+		if not root then return end
+		local n = #order + 1
+		while wps["WP" .. n] do n = n + 1 end
+		local name = "WP" .. n
+		wps[name] = root.CFrame
+		order[#order + 1] = name
+		S.wpPick = name
+		if refresh.wpPick then refresh.wpPick() end
+		notify("Posição salva: " .. name)
+	end
+	function M.wpGo()
+		local cf = wps[S.wpPick]
+		if cf then M.tpCF(cf) end
+	end
+	function M.wpDel()
+		local name = S.wpPick
+		if wps[name] then
+			wps[name] = nil
+			table.remove(order, table.find(order, name))
+			S.wpPick = order[#order] or "—"
+			if refresh.wpPick then refresh.wpPick() end
+		end
+	end
 end
 
----------------------------------------------------------------- TORCIDA / TIMES (sem disparar remotes às cegas)
+---------------------------------------------------------------- EMOTES, POSES E INVISÍVEL (R6 + R15)
+do
+	-- invisível local: só você vê o personagem sumir
+	local invSaved = setmetatable({}, {__mode = "k"})
+	local active, origDisp = false, nil
+	local function applyInvis(ch, alpha)
+		for _, v in ipairs(ch:GetDescendants()) do
+			if v:IsA("BasePart") or v:IsA("Decal") then
+				if invSaved[v] == nil then invSaved[v] = v.Transparency end
+				local target = math.max(invSaved[v], alpha)
+				if v.Transparency ~= target then v.Transparency = target end
+			end
+		end
+	end
+	local function restoreInvis()
+		for v, o in pairs(invSaved) do
+			pcall(function() v.Transparency = o end)
+			invSaved[v] = nil
+		end
+		local _, hum = myRoot()
+		if hum and origDisp then pcall(function() hum.DisplayDistanceType = origDisp end) end
+		origDisp = nil
+	end
+	task.spawn(function()
+		while gui.Parent do
+			local ch = LP.Character
+			if S.invisOn and ch then
+				active = true
+				pcall(applyInvis, ch, S.invisAlpha)
+				local hum = ch:FindFirstChildOfClass("Humanoid")
+				if hum then
+					if S.invisName then
+						if hum.DisplayDistanceType ~= Enum.HumanoidDisplayDistanceType.None then
+							origDisp = origDisp or hum.DisplayDistanceType
+							hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+						end
+					elseif origDisp then
+						hum.DisplayDistanceType = origDisp; origDisp = nil
+					end
+				end
+			elseif active then
+				active = false
+				restoreInvis()
+			end
+			task.wait(0.25)
+		end
+	end)
+	onCleanup(restoreInvis)
+
+	-- emotes do Roblox (tenta o emote; se o jogo não tiver, manda /e no chat)
+	function M.emote(name)
+		local ok = false
+		pcall(function()
+			local _, hum = myRoot()
+			if hum and hum.RigType == Enum.HumanoidRigType.R15 then ok = hum:PlayEmote(name) == true end
+		end)
+		if ok then return end
+		pcall(function()
+			local TCS = game:GetService("TextChatService")
+			if TCS.ChatVersion == Enum.ChatVersion.TextChatService then
+				local chs = TCS:FindFirstChild("TextChannels")
+				local gen = chs and (chs:FindFirstChild("RBXGeneral") or chs:FindFirstChildOfClass("TextChannel"))
+				if gen then gen:SendAsync("/e " .. name); ok = true end
+			else
+				local ev = RS:FindFirstChild("DefaultChatSystemChatEvents")
+				local say = ev and ev:FindFirstChild("SayMessageRequest")
+				if say then say:FireServer("/e " .. name, "All"); ok = true end
+			end
+		end)
+		if not ok then notify("Esse jogo bloqueia emotes. Use as POSES.", false) end
+	end
+
+	-- poses feitas nas juntas dos braços (só R15, onde existem Shoulder/Elbow Motor6D)
+	local pose = {name = nil, t0 = 0, arms = nil, orig = {}}
+	local function V(x, y, z) return Vector3.new(x, y, z) end
+	local function aimRot(d)
+		d = d.Unit
+		local from = V(0, -1, 0)
+		local axis = from:Cross(d)
+		if axis.Magnitude < 1e-4 then return from:Dot(d) > 0 and CFrame.new() or CFrame.Angles(math.pi, 0, 0) end
+		return CFrame.fromAxisAngle(axis.Unit, math.acos(math.clamp(from:Dot(d), -1, 1)))
+	end
+	local POSES = {
+		cruzado = function() return V(-0.35, -0.55, -0.75), V(-0.95, 0.08, -0.3), V(0.35, -0.55, -0.75), V(0.95, -0.02, -0.2) end,
+		abertos = function() return V(1, 0, 0), V(1, 0, 0), V(-1, 0, 0), V(-1, 0, 0) end,
+		apontar = function() return V(0.15, -0.05, -1), V(0.15, -0.02, -1), V(-0.1, -1, 0), V(-0.05, -1, -0.05) end,
+		acenar = function(t) return V(0.75, 0.65, 0), V(0.35 + 0.55 * math.sin(t * 9), 0.95, 0), V(-0.1, -1, 0), V(0, -1, -0.05) end,
+		comemorar = function(t)
+			local s = math.sin(t * 12) * 0.25
+			return V(0.45, 0.9, 0.1), V(0.2 + s, 1, 0), V(-0.45, 0.9, 0.1), V(-0.2 - s, 1, 0)
+		end,
+		dancar = function(t)
+			local a, b = math.sin(t * 6), math.cos(t * 6)
+			return V(0.8 * a + 0.3, 0.4 * b, -0.3), V(0.2, 0.9 * b, -0.4), V(0.8 * a - 0.3, -0.4 * b, -0.3), V(-0.2, -0.9 * b, -0.4)
+		end,
+	}
+	local function grab(ch)
+		local function m(part, motor)
+			local p = ch:FindFirstChild(part)
+			return p and p:FindFirstChild(motor)
+		end
+		local a = {rs = m("RightUpperArm", "RightShoulder"), re = m("RightLowerArm", "RightElbow"), ls = m("LeftUpperArm", "LeftShoulder"), le = m("LeftLowerArm", "LeftElbow"), ch = ch}
+		if a.rs and a.re and a.ls and a.le then
+			for _, k in ipairs({"rs", "re", "ls", "le"}) do pose.orig[a[k]] = a[k].C0 end
+			return a
+		end
+	end
+	local function restoreArms()
+		for mo, c0 in pairs(pose.orig) do
+			if mo.Parent then pcall(function() mo.C0 = c0 end) end
+			pose.orig[mo] = nil
+		end
+	end
+	function M.pose(name)
+		restoreArms()
+		pose.arms = nil
+		pose.name = name
+		pose.t0 = os.clock()
+		if name then
+			local _, hum = myRoot()
+			if not hum then pose.name = nil return end
+			if hum.RigType ~= Enum.HumanoidRigType.R15 then
+				notify("Poses de braço só funcionam em R15", false)
+				pose.name = nil
+			end
+		end
+	end
+	function M.poseActive() return pose.name ~= nil end
+	local function setArm(sh, el, du, df)
+		local rot = aimRot(du)
+		sh.C0 = CFrame.new(pose.orig[sh].Position) * rot
+		el.C0 = CFrame.new(pose.orig[el].Position) * aimRot(rot:VectorToObjectSpace(df))
+		sh.Transform = CFrame.new()
+		el.Transform = CFrame.new()
+	end
+	function M.poseStep()
+		if not pose.name then return end
+		local ch = LP.Character
+		if not ch then return end
+		if not pose.arms or pose.arms.ch ~= ch then
+			restoreArms()
+			pose.arms = grab(ch)
+			if not pose.arms then return end
+		end
+		local hum = ch:FindFirstChildOfClass("Humanoid")
+		local an = hum and hum:FindFirstChildOfClass("Animator")
+		if an then
+			for _, tr in ipairs(an:GetPlayingAnimationTracks()) do tr:Stop(0) end
+		end
+		local a = pose.arms
+		local ru, rf, lu, lf = POSES[pose.name](os.clock() - pose.t0)
+		setArm(a.rs, a.re, ru, rf)
+		setArm(a.ls, a.le, lu, lf)
+	end
+	onCleanup(function() M.pose(nil) end)
+
+	-- fantasma: o corpo vai pro fundo do mapa e só a raiz fica com você (R6 e R15)
+	local G = {on = false}
+	local function voidY()
+		local h = Workspace.FallenPartsDestroyHeight
+		if h < -5000 then h = -5000 end
+		return h + 60
+	end
+	-- acha a junta que liga a raiz ao torso, seja ela "RootJoint" (R6) ou "Root" (R15),
+	-- em qualquer um dos dois lados (Part0/Part1 varia de jogo pra jogo)
+	local function findRootJoint(root, torso)
+		for _, part in ipairs({root, torso}) do
+			for _, j in ipairs(part:GetChildren()) do
+				if j:IsA("Motor6D") and ((j.Part0 == root and j.Part1 == torso) or (j.Part0 == torso and j.Part1 == root)) then
+					return j
+				end
+			end
+		end
+	end
+	local function torsoOffset(rj, root, torso)
+		-- devolve o deslocamento tal que torso.CFrame = root.CFrame * offset
+		if rj.Part0 == root then return rj.C0 * rj.C1:Inverse() end
+		return rj.C1 * rj.C0:Inverse()
+	end
+	local function ghostOff()
+		local root, hum = myRoot()
+		if G.torso and G.torso.Parent and root and G.off then
+			G.torso.CFrame = root.CFrame * G.off
+			G.torso.AssemblyLinearVelocity = Vector3.zero
+		end
+		if G.rj and G.rj.Parent then pcall(function() G.rj.Enabled = true end) end
+		G.on, G.rj, G.torso, G.ch = false, nil, nil, nil
+		local cam = getCam()
+		if cam and hum and not TR.specOn then cam.CameraSubject = hum end
+	end
+	function M.ghostOn() return G.on end
+	function M.ghostStep()
+		if not S.invisGhost then
+			if G.on then ghostOff() end
+			return
+		end
+		local ch = LP.Character
+		local root, hum = myRoot()
+		if not ch or not root or not hum then return end
+		if G.on and G.ch ~= ch then G.on, G.rj, G.torso, G.ch = false, nil, nil, nil end
+		if not G.on then
+			local torsoName = hum.RigType == Enum.HumanoidRigType.R6 and "Torso" or "LowerTorso"
+			local torso = ch:FindFirstChild(torsoName)
+			local rj = torso and findRootJoint(root, torso)
+			if not rj or not torso then return end
+			G.ch, G.torso, G.rj = ch, torso, rj
+			G.off = torsoOffset(rj, root, torso)
+			pcall(function() rj.Enabled = false end)
+			G.on = true
+			notify("Fantasma ativo (" .. (hum.RigType == Enum.HumanoidRigType.R6 and "R6" or "R15") .. ")")
+		end
+		if not G.torso.Parent then return end
+		G.torso.CFrame = CFrame.new(root.Position.X, voidY(), root.Position.Z)
+		G.torso.AssemblyLinearVelocity = Vector3.zero
+		G.torso.AssemblyAngularVelocity = Vector3.zero
+		local cam = getCam()
+		if cam and not TR.specOn and not S.freecam and cam.CameraSubject ~= root then cam.CameraSubject = root end
+	end
+	track(RunService.Stepped:Connect(function()
+		if pose.name then pcall(M.poseStep) end
+		if S.invisGhost or G.on then pcall(M.ghostStep) end
+	end))
+	onCleanup(function() S.invisGhost = false; if G.on then ghostOff() end end)
+end
+
+---------------------------------------------------------------- GOD MODE
+do
+	local conn, curHum, ff
+	local function detach()
+		if conn then conn:Disconnect(); conn = nil end
+		if ff then ff:Destroy(); ff = nil end
+		if curHum then
+			local h = curHum
+			curHum = nil
+			pcall(function() h:SetStateEnabled(Enum.HumanoidStateType.Dead, true) end)
+		end
+	end
+	local function attach(hum, ch)
+		detach()
+		curHum = hum
+		pcall(function() hum:SetStateEnabled(Enum.HumanoidStateType.Dead, false) end)
+		conn = hum:GetPropertyChangedSignal("Health"):Connect(function()
+			if S.godOn and hum.Health > 0 and hum.Health < hum.MaxHealth then hum.Health = hum.MaxHealth end
+		end)
+		ff = Instance.new("ForceField")
+		ff.Visible = false
+		ff.Parent = ch
+	end
+	function M.godStep()
+		if not S.godOn then
+			if curHum then detach() end
+			return
+		end
+		local ch = LP.Character
+		local hum = ch and ch:FindFirstChildOfClass("Humanoid")
+		if not hum then return end
+		if curHum ~= hum then attach(hum, ch) end
+		if hum.Health > 0 and hum.Health < hum.MaxHealth then hum.Health = hum.MaxHealth end
+		if ff and ff.Parent ~= ch then ff.Parent = ch end
+	end
+	onCleanup(detach)
+end
+
+---------------------------------------------------------------- TORCIDA / TIMES (usa o próprio sistema do jogo)
 do
 	local lastJoin = 0
 	function M.teamNames()
@@ -1884,7 +2316,6 @@ do
 		return fired
 	end
 
-	-- usa o botão/prompt que o próprio jogo oferece: o código do jogo é quem manda o pedido
 	function M.joinTeam(setStatus)
 		if os.clock() - lastJoin < 3 then return end
 		lastJoin = os.clock()
@@ -1930,8 +2361,7 @@ do
 
 	function M.toSpawn()
 		local t = Teams:FindFirstChild(S.teamPick)
-		local root = myRoot()
-		if not t or not root then return end
+		if not t then return end
 		for _, v in ipairs(Workspace:GetDescendants()) do
 			if v:IsA("SpawnLocation") and v.TeamColor == t.TeamColor then
 				M.tpCF(v.CFrame * CFrame.new(0, 4, 0))
@@ -1941,7 +2371,7 @@ do
 	end
 end
 
----------------------------------------------------------------- MUNDO (luz)
+---------------------------------------------------------------- MUNDO (luz) E X-RAY
 do
 	local lightOrig
 	local function lightRestore()
@@ -1971,45 +2401,6 @@ do
 		end
 	end)
 	onCleanup(lightRestore)
-end
-
-
----------------------------------------------------------------- GOD MODE
-do
-	local conn, curHum, ff
-	local function detach()
-		if conn then conn:Disconnect(); conn = nil end
-		if ff then ff:Destroy(); ff = nil end
-		if curHum then
-			local h = curHum
-			curHum = nil
-			pcall(function() h:SetStateEnabled(Enum.HumanoidStateType.Dead, true) end)
-		end
-	end
-	local function attach(hum, ch)
-		detach()
-		curHum = hum
-		pcall(function() hum:SetStateEnabled(Enum.HumanoidStateType.Dead, false) end)
-		conn = hum:GetPropertyChangedSignal("Health"):Connect(function()
-			if S.godOn and hum.Health > 0 and hum.Health < hum.MaxHealth then hum.Health = hum.MaxHealth end
-		end)
-		ff = Instance.new("ForceField")
-		ff.Visible = false
-		ff.Parent = ch
-	end
-	function M.godStep()
-		if not S.godOn then
-			if curHum then detach() end
-			return
-		end
-		local ch = LP.Character
-		local hum = ch and ch:FindFirstChildOfClass("Humanoid")
-		if not hum then return end
-		if curHum ~= hum then attach(hum, ch) end
-		if hum.Health > 0 and hum.Health < hum.MaxHealth then hum.Health = hum.MaxHealth end
-		if ff and ff.Parent ~= ch then ff.Parent = ch end
-	end
-	onCleanup(detach)
 end
 
 ---------------------------------------------------------------- OTIMIZAÇÃO
@@ -2077,7 +2468,6 @@ do
 			sweeping = false
 		end)
 	end
-
 	M.resweep = function() sweep() end
 
 	track(Workspace.DescendantAdded:Connect(function(v)
@@ -2114,7 +2504,6 @@ do
 		end
 		if need then sweep() end
 
-		-- sombras
 		if S.opNoShadow then
 			if OL.shadows == nil then OL.shadows = Lighting.GlobalShadows end
 			if Lighting.GlobalShadows then Lighting.GlobalShadows = false end
@@ -2122,7 +2511,6 @@ do
 			Lighting.GlobalShadows = OL.shadows; OL.shadows = nil
 		end
 
-		-- efeitos de pós-processamento
 		if S.opNoFx ~= (applied.post or false) then
 			applied.post = S.opNoFx
 			if not S.opNoFx then restoreCat("post") end
@@ -2133,7 +2521,6 @@ do
 			if cam then for _, v in ipairs(cam:GetChildren()) do pcall(postOne, v) end end
 		end
 
-		-- água e grama
 		local terr = Workspace.Terrain
 		if S.opWater ~= (applied.water or false) then
 			applied.water = S.opWater
@@ -2149,7 +2536,6 @@ do
 			if S.opNoGrass then pcall(setp, "grass", terr, "Decoration", false) else restoreCat("grass") end
 		end
 
-		-- acessórios dos outros jogadores
 		if S.opHideAcc ~= (applied.acc or false) then
 			applied.acc = S.opHideAcc
 			if not S.opHideAcc then restoreCat("acc") end
@@ -2168,7 +2554,6 @@ do
 			end
 		end
 
-		-- qualidade gráfica
 		if S.opLow then
 			pcall(function()
 				local r = settings().Rendering
@@ -2186,7 +2571,6 @@ do
 			OL.q, OL.mesh = nil, nil
 		end
 
-		-- limite de FPS
 		if setfpscap then
 			if S.opFpsCap then
 				if OL.cap == nil then OL.cap = (getfpscap and getfpscap()) or 60 end
@@ -2196,7 +2580,6 @@ do
 			end
 		end
 
-		-- tela preta (renderização 3D off)
 		if S.opNo3D ~= (applied.r3d or false) then
 			applied.r3d = S.opNo3D
 			pcall(function() RunService:Set3dRenderingEnabled(not S.opNo3D) end)
@@ -2222,10 +2605,12 @@ do
 			S.opNoTex = true; S.opPlastic = true; S.opWater = true; S.opNoGrass = true; S.opHideAcc = true
 		end
 		for _, fn in pairs(refresh) do pcall(fn) end
+		notify(name == "off" and "Gráficos restaurados" or ("Perfil aplicado: " .. name))
 	end
 
 	function M.cleanMem()
 		pcall(function() collectgarbage("collect") end)
+		notify("Memória limpa")
 	end
 
 	function M.statsText(fps)
@@ -2233,6 +2618,11 @@ do
 		pcall(function() ping = math.floor(Stats.Network.ServerStatsItem["Data Ping"]:GetValue() + 0.5) end)
 		pcall(function() mem = math.floor(Stats:GetTotalMemoryUsageMb() + 0.5) end)
 		return string.format("FPS %d   |   Ping %d ms   |   Memória %d MB   |   Jogadores %d", fps, ping, mem, #Players:GetPlayers())
+	end
+	function M.liveStats()
+		local ping = 0
+		pcall(function() ping = math.floor(Stats.Network.ServerStatsItem["Data Ping"]:GetValue() + 0.5) end)
+		return ping
 	end
 
 	onCleanup(function()
@@ -2243,7 +2633,7 @@ do
 	end)
 end
 
----------------------------------------------------------------- MIRA (crosshair)
+---------------------------------------------------------------- MIRA CUSTOMIZADA (crosshair)
 do
 	local cf = new("Frame", {Name = "c", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(2, 2), BackgroundTransparency = 1, Visible = false}, gui)
 	local function bar() return new("Frame", {BorderSizePixel = 0, AnchorPoint = Vector2.new(0.5, 0.5)}, cf) end
@@ -2251,7 +2641,7 @@ do
 	corner(dot, 4)
 	task.spawn(function()
 		while gui.Parent do
-			if S.crossOn then
+			if S.crossOn and not HIDE.on then
 				P(cf, "Visible", true)
 				P(cf, "Position", UDim2.new(0.5, S.crossX, 0.5, S.crossY))
 				local s, g, t, c = S.crossSize, S.crossGap, S.crossThick, col(S.crossColor)
@@ -2291,12 +2681,12 @@ do
 	local corners = {{0, 0}, {1, 0}, {0, 1}, {1, 1}}
 	task.spawn(function()
 		while gui.Parent do
-			if S.radarOn then
+			if S.radarOn and not HIDE.on then
 				local sz = S.radarSize
 				local cn = corners[S.radarPos]
 				P(R, "Visible", true); P(R, "Size", UDim2.fromOffset(sz, sz))
 				P(R, "AnchorPoint", Vector2.new(cn[1], cn[2]))
-				P(R, "Position", UDim2.new(cn[1], cn[1] == 0 and 12 or -12, cn[2], cn[2] == 0 and 70 or -12))
+				P(R, "Position", UDim2.new(cn[1], cn[1] == 0 and 12 or -12, cn[2], cn[2] == 0 and 78 or -12))
 				local cam = getCam()
 				if cam then
 					local cp = cam.CFrame
@@ -2388,49 +2778,18 @@ do
 	onCleanup(function() for _, t in ipairs(objs) do pcall(function() t:Remove() end) end end)
 end
 
----------------------------------------------------------------- ANTI-VOID, EMOTES, WAYPOINTS
-do
-	local acc, safe = 0, nil
-	function M.voidStep(dt)
-		if not S.antiVoid then return end
-		acc = acc + dt
-		if acc < 0.25 then return end
-		acc = 0
-		local root, hum = myRoot()
-		if not root then return end
-		if hum and hum.FloorMaterial ~= Enum.Material.Air and root.Position.Y > S.voidY + 30 then safe = root.CFrame end
-		if root.Position.Y < S.voidY and safe then
-			root.AssemblyLinearVelocity = Vector3.zero
-			root.CFrame = safe + Vector3.new(0, 4, 0)
-		end
-	end
-
-	local wps, order = {}, {}
-	function M.wpNames() return order end
-	function M.wpSave()
-		local root = myRoot()
-		if not root then return end
-		local n = #order + 1
-		while wps["WP" .. n] do n = n + 1 end
-		local name = "WP" .. n
-		wps[name] = root.CFrame
-		order[#order + 1] = name
-		S.wpPick = name
-		if refresh.wpPick then refresh.wpPick() end
-		notify("Posição salva: " .. name)
-	end
-	function M.wpGo()
-		local cf = wps[S.wpPick]
-		if cf then M.tpCF(cf) end
-	end
-	function M.wpDel()
-		local name = S.wpPick
-		if wps[name] then
-			wps[name] = nil
-			table.remove(order, table.find(order, name))
-			S.wpPick = order[#order] or "—"
-			if refresh.wpPick then refresh.wpPick() end
-		end
+---------------------------------------------------------------- ANTI-VOID
+function M.voidStep(dt)
+	if not S.antiVoid then return end
+	TR.voidAcc = (TR.voidAcc or 0) + dt
+	if TR.voidAcc < 0.25 then return end
+	TR.voidAcc = 0
+	local root, hum = myRoot()
+	if not root then return end
+	if hum and hum.FloorMaterial ~= Enum.Material.Air and root.Position.Y > S.voidY + 30 then TR.safeCF = root.CFrame end
+	if root.Position.Y < S.voidY and TR.safeCF then
+		root.AssemblyLinearVelocity = Vector3.zero
+		root.CFrame = TR.safeCF + Vector3.new(0, 4, 0)
 	end
 end
 
@@ -2503,233 +2862,14 @@ task.spawn(function()
 	end
 end)
 
----------------------------------------------------------------- TELEPORTE, ESPECTAR, EMOTES, POSES E FANTASMA
-do
-	-- teleporte: reaplica por alguns frames pra vencer correções do jogo
-	function M.tpCF(cf)
-		local root = myRoot()
-		if not root then notify("Personagem não carregado", false) return false end
-		task.spawn(function()
-			for _ = 1, 8 do
-				if not root.Parent then break end
-				root.CFrame = cf
-				root.AssemblyLinearVelocity = Vector3.zero
-				root.AssemblyAngularVelocity = Vector3.zero
-				task.wait()
-			end
-		end)
-		return true
-	end
-	function M.tpPlayer(name)
-		local p = Players:FindFirstChild(name or "")
-		if not p or p == LP then notify("Selecione um jogador", false) return end
-		local tr = p.Character and p.Character:FindFirstChild("HumanoidRootPart")
-		if not tr then notify(p.Name .. " está sem personagem", false) return end
-		if M.tpCF(tr.CFrame * CFrame.new(0, 0, 3)) then notify("Teleportado até " .. p.Name) end
-	end
-
-	-- espectar: mantém a câmera no alvo mesmo quando ele morre e renasce
-	local spec = {name = nil}
-	local function camSelf()
-		local cam = getCam()
-		local root, hum = myRoot()
-		if cam then cam.CameraSubject = (S.invisGhost and root) or hum or cam.CameraSubject end
-	end
-	function M.spectate(on)
-		if on then
-			local p = Players:FindFirstChild(S.plPick or "")
-			if not p or p == LP then notify("Selecione um jogador", false) return end
-			spec.name = p.Name
-			TR.specOn = true
-			notify("Espectando " .. p.Name)
-		else
-			spec.name = nil
-			TR.specOn = false
-			camSelf()
-		end
-	end
-	function M.specStep()
-		if not TR.specOn then return end
-		local p = Players:FindFirstChild(spec.name or "")
-		if not p then M.spectate(false) return end
-		local h = p.Character and p.Character:FindFirstChildOfClass("Humanoid")
-		local cam = getCam()
-		if h and cam and cam.CameraSubject ~= h then cam.CameraSubject = h end
-	end
-	onCleanup(function() M.spectate(false) end)
-
-	-- emotes do Roblox (tenta o emote e, se o jogo não tiver, manda /e no chat)
-	function M.emote(name)
-		local ok = false
-		pcall(function()
-			local _, hum = myRoot()
-			if hum and hum.RigType == Enum.HumanoidRigType.R15 then ok = hum:PlayEmote(name) == true end
-		end)
-		if ok then return end
-		pcall(function()
-			local TCS = game:GetService("TextChatService")
-			if TCS.ChatVersion == Enum.ChatVersion.TextChatService then
-				local chs = TCS:FindFirstChild("TextChannels")
-				local gen = chs and (chs:FindFirstChild("RBXGeneral") or chs:FindFirstChildOfClass("TextChannel"))
-				if gen then gen:SendAsync("/e " .. name); ok = true end
-			else
-				local ev = game:GetService("ReplicatedStorage"):FindFirstChild("DefaultChatSystemChatEvents")
-				local say = ev and ev:FindFirstChild("SayMessageRequest")
-				if say then say:FireServer("/e " .. name, "All"); ok = true end
-			end
-		end)
-		if not ok then notify("Esse jogo bloqueia emotes. Use as POSES.", false) end
-	end
-
-	-- poses feitas nas juntas dos braços (R15)
-	local pose = {name = nil, t0 = 0, arms = nil, orig = {}}
-	local function V(x, y, z) return Vector3.new(x, y, z) end
-	local function aimRot(d)
-		d = d.Unit
-		local from = V(0, -1, 0)
-		local axis = from:Cross(d)
-		if axis.Magnitude < 1e-4 then return from:Dot(d) > 0 and CFrame.new() or CFrame.Angles(math.pi, 0, 0) end
-		return CFrame.fromAxisAngle(axis.Unit, math.acos(math.clamp(from:Dot(d), -1, 1)))
-	end
-	local POSES = {
-		cruzado = function() return V(-0.35, -0.55, -0.75), V(-0.95, 0.08, -0.3), V(0.35, -0.55, -0.75), V(0.95, -0.02, -0.2) end,
-		abertos = function() return V(1, 0, 0), V(1, 0, 0), V(-1, 0, 0), V(-1, 0, 0) end,
-		apontar = function() return V(0.15, -0.05, -1), V(0.15, -0.02, -1), V(-0.1, -1, 0), V(-0.05, -1, -0.05) end,
-		acenar = function(t) return V(0.75, 0.65, 0), V(0.35 + 0.55 * math.sin(t * 9), 0.95, 0), V(-0.1, -1, 0), V(0, -1, -0.05) end,
-		comemorar = function(t)
-			local s = math.sin(t * 12) * 0.25
-			return V(0.45, 0.9, 0.1), V(0.2 + s, 1, 0), V(-0.45, 0.9, 0.1), V(-0.2 - s, 1, 0)
-		end,
-		dancar = function(t)
-			local a, b = math.sin(t * 6), math.cos(t * 6)
-			return V(0.8 * a + 0.3, 0.4 * b, -0.3), V(0.2, 0.9 * b, -0.4), V(0.8 * a - 0.3, -0.4 * b, -0.3), V(-0.2, -0.9 * b, -0.4)
-		end,
-	}
-	local function grab(ch)
-		local function m(part, motor)
-			local p = ch:FindFirstChild(part)
-			return p and p:FindFirstChild(motor)
-		end
-		local a = {rs = m("RightUpperArm", "RightShoulder"), re = m("RightLowerArm", "RightElbow"), ls = m("LeftUpperArm", "LeftShoulder"), le = m("LeftLowerArm", "LeftElbow"), ch = ch}
-		if a.rs and a.re and a.ls and a.le then
-			for _, k in ipairs({"rs", "re", "ls", "le"}) do pose.orig[a[k]] = a[k].C0 end
-			return a
-		end
-	end
-	local function restoreArms()
-		for mo, c0 in pairs(pose.orig) do
-			if mo.Parent then pcall(function() mo.C0 = c0 end) end
-			pose.orig[mo] = nil
-		end
-	end
-	function M.pose(name)
-		restoreArms()
-		pose.arms = nil
-		pose.name = name
-		pose.t0 = os.clock()
-		if name then
-			local _, hum = myRoot()
-			if not hum then pose.name = nil return end
-			if hum.RigType ~= Enum.HumanoidRigType.R15 then
-				notify("Poses só funcionam em R15", false)
-				pose.name = nil
-			end
-		end
-	end
-	function M.poseActive() return pose.name ~= nil end
-	local function setArm(sh, el, du, df)
-		local rot = aimRot(du)
-		sh.C0 = CFrame.new(pose.orig[sh].Position) * rot
-		el.C0 = CFrame.new(pose.orig[el].Position) * aimRot(rot:VectorToObjectSpace(df))
-		sh.Transform = CFrame.new()
-		el.Transform = CFrame.new()
-	end
-	function M.poseStep()
-		if not pose.name then return end
-		local ch = LP.Character
-		if not ch then return end
-		if not pose.arms or pose.arms.ch ~= ch then
-			restoreArms()
-			pose.arms = grab(ch)
-			if not pose.arms then return end
-		end
-		local hum = ch:FindFirstChildOfClass("Humanoid")
-		local an = hum and hum:FindFirstChildOfClass("Animator")
-		if an then
-			for _, tr in ipairs(an:GetPlayingAnimationTracks()) do tr:Stop(0) end
-		end
-		local a = pose.arms
-		local ru, rf, lu, lf = POSES[pose.name](os.clock() - pose.t0)
-		setArm(a.rs, a.re, ru, rf)
-		setArm(a.ls, a.le, lu, lf)
-	end
-	onCleanup(function() M.pose(nil) end)
-
-	-- fantasma: o corpo vai pro fundo do mapa e só a raiz fica com você
-	local G = {on = false}
-	local function voidY()
-		local h = Workspace.FallenPartsDestroyHeight
-		if h < -5000 then h = -5000 end
-		return h + 60
-	end
-	local function ghostOff()
-		local root, hum = myRoot()
-		if G.lt and G.lt.Parent and root and G.off then
-			G.lt.CFrame = root.CFrame * G.off
-			G.lt.AssemblyLinearVelocity = Vector3.zero
-		end
-		if G.rj and G.rj.Parent then pcall(function() G.rj.Enabled = true end) end
-		G.on, G.rj, G.lt, G.ch = false, nil, nil, nil
-		local cam = getCam()
-		if cam and hum and not TR.specOn then cam.CameraSubject = hum end
-	end
-	function M.ghostOn() return G.on end
-	function M.ghostStep()
-		if not S.invisGhost then
-			if G.on then ghostOff() end
-			return
-		end
-		local ch = LP.Character
-		local root, hum = myRoot()
-		if not ch or not root or not hum then return end
-		if G.on and G.ch ~= ch then G.on, G.rj, G.lt, G.ch = false, nil, nil, nil end
-		if not G.on then
-			if hum.RigType ~= Enum.HumanoidRigType.R15 then
-				notify("Fantasma só funciona em R15", false)
-				S.invisGhost = false
-				if refresh.invisGhost then refresh.invisGhost() end
-				return
-			end
-			local lt = ch:FindFirstChild("LowerTorso")
-			local rj = lt and lt:FindFirstChild("Root")
-			if not rj then return end
-			G.ch, G.lt, G.rj = ch, lt, rj
-			G.off = rj.C0 * rj.C1:Inverse()
-			pcall(function() rj.Enabled = false end)
-			G.on = true
-			notify("Fantasma ativo")
-		end
-		if not G.lt.Parent then return end
-		G.lt.CFrame = CFrame.new(root.Position.X, voidY(), root.Position.Z)
-		G.lt.AssemblyLinearVelocity = Vector3.zero
-		G.lt.AssemblyAngularVelocity = Vector3.zero
-		local cam = getCam()
-		if cam and not TR.specOn and not S.freecam and cam.CameraSubject ~= root then cam.CameraSubject = root end
-	end
-	track(RunService.Stepped:Connect(function()
-		if pose.name then pcall(M.poseStep) end
-		if S.invisGhost or G.on then pcall(M.ghostStep) end
-	end))
-	onCleanup(function() S.invisGhost = false; if G.on then ghostOff() end end)
-end
-
 ---------------------------------------------------------------- ANTI-TELAGEM (pânico)
 do
 	local ACTIONS = {
 		"aimOn", "hbOn", "hsOn", "espOn", "flyOn", "speedOn", "jumpOn", "infJump", "noclip", "spinOn", "gravOn", "fovOn", "dmgOn",
-		"trigOn", "clickOn", "reachOn", "invisOn", "invisGhost", "nofall", "bhop", "zoomInf", "clickTp", "orbitOn", "followOn", "freecam", "godOn",
-		"crossOn", "radarOn", "itemEsp", "fullbright", "noFog", "clockOn", "xray", "antiVoid", "opLow", "opNoShadow", "opNoFx",
-		"opNoPart", "opNoLight", "opNoTex", "opPlastic", "opNoSound", "opWater", "opNoGrass", "opHideAcc", "opFpsCap", "opNo3D",
+		"trigOn", "clickOn", "reachOn", "invisOn", "invisGhost", "nofall", "bhop", "zoomInf", "clickTp", "orbitOn", "followOn",
+		"freecam", "godOn", "pullOn", "crossOn", "radarOn", "itemEsp", "fullbright", "noFog", "clockOn", "xray", "antiVoid",
+		"opLow", "opNoShadow", "opNoFx", "opNoPart", "opNoLight", "opNoTex", "opPlastic", "opNoSound", "opWater", "opNoGrass",
+		"opHideAcc", "opFpsCap", "opNo3D",
 	}
 	function M.hide(on)
 		HIDE.on = on
@@ -2807,7 +2947,7 @@ end
 ---------------------------------------------------------------- CONFIGS
 do
 	local ROOT, DIR = "XIT_TFJ", "XIT_TFJ/configs"
-	local SKIP = {tpName = true, plPick = true, teamPick = true, wpPick = true, cfgPick = true, freecam = true, zoomInf = true}
+	local SKIP = {tpName = true, plPick = true, teamPick = true, wpPick = true, cfgPick = true, freecam = true, zoomInf = true, pullOn = true}
 	local function ensure()
 		pcall(function()
 			if makefolder and isfolder then
@@ -2922,15 +3062,18 @@ local function buildCombate()
 
 	local cB = card("HITBOX")
 	toggle(cB, "Hitbox", "hbOn")
+	cycle(cB, "Prioridade (quem recebe)", "hbPriority", PRIORITY_NAMES)
 	cycle(cB, "Parte do corpo", "hbPart", {"Raiz", "Tronco"})
 	slider(cB, "Largura", "hbW", 2, 40, 0.5)
 	slider(cB, "Altura", "hbH", 2, 40, 0.5)
 	slider(cB, "Transparência", "hbTrans", 0, 1, 0.05)
 	colorPick(cB, "Cor da hitbox", "hbColor")
 	toggle(cB, "Ignorar meu time", "hbTeam")
+	status(cB, "A prioridade decide quem recebe a hitbox: todos os inimigos, só o mais próximo de você, ou só o jogador escolhido na aba Jogadores.", 48)
 
 	local cH = card("HEAD SIZE (CABEÇA GRANDE)")
 	toggle(cH, "Head Size", "hsOn")
+	cycle(cH, "Prioridade (quem recebe)", "hsPriority", PRIORITY_NAMES)
 	slider(cH, "Tamanho da cabeça", "hsSize", 2, 40, 0.5, " st")
 	slider(cH, "Altura (multiplicador)", "hsHeight", 0.5, 2, 0.05, "x")
 	cycle(cH, "Visual", "hsMode", {"Invisível", "Cabeça visível", "Esfera marcada"})
@@ -2939,6 +3082,7 @@ local function buildCombate()
 	colorPick(cH, "Cor (pintura/esfera)", "hsColor")
 	slider(cH, "Distância máxima", "hsDist", 50, 3000, 50, "m")
 	toggle(cH, "Ignorar meu time", "hsTeam")
+	status(cH, "Mesma prioridade da hitbox: todos, só o mais próximo, ou só o jogador selecionado.", 36)
 
 	local d1 = card("DANO POR HIT")
 	toggle(d1, "Dano turbinado", "dmgOn", function(v) if v and S.dmgMode == 1 then M.dmgHook() end end)
@@ -3051,6 +3195,14 @@ local function buildMovimento()
 	button(t6, "TELEPORTAR PRA ONDE EU OLHO", function() M.tpLook() end, true)
 	toggle(t6, "Ctrl + clique teleporta (PC)", "clickTp")
 
+	local t9 = card("PUXAR JOGADOR")
+	button(t9, "TENTAR PUXÃO REAL (TODO MUNDO VÊ)", function() M.pullReal() end)
+	status(t9, "Procura um remote de puxar/arrastar/prender que o próprio jogo já tenha e usa ele. Só funciona se o jogo tiver esse recurso: mover o personagem de outro jogador sem passar pelo servidor dele não existe mais no Roblox atual (FilteringEnabled).", 64)
+	toggle(t9, "Puxar visual (só na sua tela)", "pullOn", function(v) M.pullToggle(v) end)
+	slider(t9, "Distância do puxão (atrás de você)", "pullDist", 1, 15, 0.5, " st")
+	slider(t9, "Altura do puxão", "pullHeight", 0, 6, 0.5, " st")
+	status(t9, "Esse aqui é só visual: o jogador parece preso perto de você na sua tela, mas continua normal pra ele e pros outros.", 36)
+
 	local t7 = card("WAYPOINTS")
 	picker(t7, "Posição salva", "wpPick", M.wpNames)
 	button(t7, "SALVAR POSIÇÃO ATUAL", function() M.wpSave() end)
@@ -3071,12 +3223,12 @@ local function buildTroll()
 	status(tG, "Mantém a vida cheia, bloqueia a morte e coloca um ForceField local. Só funciona onde o jogo deixa o cliente mexer na vida; dano feito direto pelo servidor pode passar.", 72)
 
 	local tI = card("INVISÍVEL")
-	toggle(tI, "Invisível", "invisOn")
+	toggle(tI, "Invisível (só você vê sumir)", "invisOn")
 	slider(tI, "Nível de invisibilidade", "invisAlpha", 0.1, 1, 0.05)
 	toggle(tI, "Esconder meu nome", "invisName")
 	status(tI, "Efeito local: some o seu personagem só na sua tela.", 36)
-	toggle(tI, "Invisível pros outros (fantasma, R15)", "invisGhost")
-	status(tI, "Experimental: manda o corpo pro fundo do mapa e deixa só a raiz com você. A câmera segue a raiz e você anda mais baixo. Desligue pra o corpo voltar. Pode não funcionar em jogos com anticheat.", 84)
+	toggle(tI, "Invisível pros outros (fantasma)", "invisGhost")
+	status(tI, "Funciona em R6 e R15. Manda o corpo pro fundo do mapa e deixa só a raiz com você. A câmera segue a raiz. Desligue pra o corpo voltar. Pode não funcionar em jogos com anticheat próprio.", 72)
 
 	local t4 = card("GIRAR")
 	toggle(t4, "Girar", "spinOn")
@@ -3114,6 +3266,7 @@ local function buildJogadores()
 	button(j1, "TELEPORTAR ATÉ ELE", function() M.tpPlayer(S.plPick) end)
 	button(j1, "ESPECTAR", function() M.spectate(true) end, true)
 	button(j1, "PARAR DE ESPECTAR", function() M.spectate(false) end, true)
+	status(j1, "Esse seletor também é usado como \"jogador selecionado\" na prioridade da hitbox, head size e aimbot.", 36)
 
 	local j2 = card("INFORMAÇÕES")
 	infoLbl = status(j2, M.playerInfo(), 72)
@@ -3252,16 +3405,16 @@ local function buildConfig()
 	button(c4, "DESCARREGAR SCRIPT", function() if env.XitCleanup then env.XitCleanup() end end)
 end
 
-makeTab("COMBATE", "PRINCIPAL", buildCombate, "Combate", "Aimbot, hitbox, head size, dano e mira")
-makeTab("ESP", "PRINCIPAL", buildEsp, "ESP", "Visão dos jogadores, radar e itens")
-makeTab("MOVIMENTO", "PRINCIPAL", buildMovimento, "Movimento", "Voo, velocidade, teleporte e câmera")
-makeTab("TROLL", "PRINCIPAL", buildTroll, "Troll", "God mode, invisível, seguir e emotes")
-makeTab("JOGADORES", "SOCIAL", buildJogadores, "Jogadores", "Alvo, informações e whitelist")
-makeTab("TORCIDA", "SOCIAL", buildTorcida, "Torcida", "Entrar e acompanhar os times")
-makeTab("MUNDO", "AMBIENTE", buildMundo, "Mundo", "Visual, x-ray e servidor")
-makeTab("OTIMIZAÇÃO", "AMBIENTE", buildOtim, "Otimização", "Mais FPS e menos consumo")
-makeTab("SEGURANÇA", "SISTEMA", buildSeguranca, "Segurança", "Anti-telagem e proteção")
-makeTab("CONFIG", "SISTEMA", buildConfig, "Config", "Salvar, carregar e ajustar o painel")
+makeTab("Combate", "⚔", "PRINCIPAL", buildCombate, "Combate", "Aimbot, hitbox, head size, dano e mira — com prioridade de alvo")
+makeTab("ESP", "👁", "PRINCIPAL", buildEsp, "ESP", "Visão dos jogadores, radar e itens")
+makeTab("Movimento", "🏃", "PRINCIPAL", buildMovimento, "Movimento", "Voo, velocidade, teleporte, puxar e câmera")
+makeTab("Troll", "🎭", "PRINCIPAL", buildTroll, "Troll", "God mode, invisível, seguir, emotes e poses")
+makeTab("Jogadores", "🎯", "SOCIAL", buildJogadores, "Jogadores", "Alvo, informações e whitelist")
+makeTab("Torcida", "🚩", "SOCIAL", buildTorcida, "Torcida", "Entrar e acompanhar os times")
+makeTab("Mundo", "🌍", "AMBIENTE", buildMundo, "Mundo", "Visual, x-ray e servidor")
+makeTab("Otimização", "⚡", "AMBIENTE", buildOtim, "Otimização", "Mais FPS e menos consumo")
+makeTab("Segurança", "🛡", "SISTEMA", buildSeguranca, "Segurança", "Anti-telagem e proteção")
+makeTab("Config", "⚙", "SISTEMA", buildConfig, "Config", "Salvar, carregar e ajustar o painel")
 
 panicBtn.Activated:Connect(function() M.togglePanic(true) end)
 
@@ -3270,12 +3423,12 @@ track({Disconnect = function()
 	for _, f in ipairs(M.cleanups) do pcall(f) end
 end})
 
-selectTab("COMBATE")
+selectTab("Combate")
 if AUTO_LOGIN then notify("Acesso reconhecido") end
 M.autoloadRun()
 
 ---------------------------------------------------------------- LOOPS
-local hitAcc, fpsAcc, fpsFrames, lastFps, statAcc = 0, 0, 0, 60, 0
+local hitAcc, fpsAcc, fpsFrames, lastFps, statAcc, stripAcc = 0, 0, 0, 60, 0, 0
 track(RunService.Heartbeat:Connect(function(dt)
 	hitAcc = hitAcc + dt
 	if hitAcc >= 0.1 then
@@ -3314,7 +3467,16 @@ RunService:BindToRenderStep("XitAim", Enum.RenderPriority.Camera.Value + 1, func
 			fpsAcc, fpsFrames = 0, 0
 		end
 		P(fpsLbl, "Visible", S.uiFps)
-		if optStats and pages["OTIMIZAÇÃO"].Visible then
+		stripAcc = stripAcc + dt
+		if stripAcc >= 1 then
+			stripAcc = 0
+			fpsTop.Text = "FPS " .. lastFps
+			fpsTop.TextColor3 = lastFps >= 45 and C.good or (lastFps >= 25 and C.warn or C.red)
+			local ping = M.liveStats()
+			pingTop.Text = "PING " .. ping .. "ms"
+			plrTop.Text = "PLAYERS " .. #Players:GetPlayers()
+		end
+		if optStats and pages["Otimização"].Visible then
 			statAcc = statAcc + dt
 			if statAcc >= 1 then
 				statAcc = 0
